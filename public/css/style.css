@@ -1,0 +1,180 @@
+/* ============================================================
+   Furrhouse VCMS - Main Stylesheet
+   Palette: warm terracotta + sage green (clinic + pet-friendly)
+   ============================================================ */
+
+:root {
+    --clay: #C1653B;
+    --clay-dark: #A34F2B;
+    --sage: #6B8F71;
+    --sage-dark: #4F6E55;
+    --cream: #FBF6EF;
+    --ink: #2E2A26;
+    --muted: #8A8078;
+    --card: #FFFFFF;
+    --danger: #B4432E;
+    --border: #E6DDD1;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+}
+
+.navbar {
+    background: var(--clay);
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 30px;
+    flex-wrap: wrap;
+}
+
+.navbar-brand {
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+.navbar nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 16px;
+    font-size: 0.92rem;
+    padding: 6px 10px;
+    border-radius: 6px;
+    transition: background 0.15s;
+}
+
+.navbar nav a:hover {
+    background: var(--clay-dark);
+}
+
+.welcome-text {
+    margin-left: 16px;
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+h1, h2, h3 { color: var(--clay-dark); }
+
+.btn {
+    display: inline-block;
+    background: var(--sage);
+    color: white;
+    padding: 9px 18px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 0.95rem;
+}
+
+.btn:hover { background: var(--sage-dark); }
+
+.btn-danger { background: var(--danger); }
+.btn-danger:hover { background: #8f3222; }
+
+.btn-secondary { background: var(--muted); }
+
+form label {
+    display: block;
+    margin-top: 12px;
+    margin-bottom: 4px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+form input, form select, form textarea {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.95rem;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.92rem;
+}
+
+th { background: #F3ECE1; }
+
+.badge {
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.badge-pending { background: #FCE9D4; color: #A3651A; }
+.badge-confirmed { background: #DCEBDD; color: var(--sage-dark); }
+.badge-checked_in { background: #D9E6F2; color: #2A5D8A; }
+.badge-completed { background: #E1E1E1; color: #444; }
+.badge-cancelled { background: #F3D6D0; color: var(--danger); }
+.badge-paid { background: #DCEBDD; color: var(--sage-dark); }
+.badge-unpaid { background: #F3D6D0; color: var(--danger); }
+
+.alert {
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    font-size: 0.9rem;
+}
+
+.alert-error { background: #F8DCD5; color: var(--danger); border: 1px solid #E7B3A5; }
+.alert-success { background: #DCEBDD; color: var(--sage-dark); border: 1px solid #B7D3BA; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+
+.stat-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+}
+
+.stat-box .num {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--clay);
+}
+
+.login-wrapper {
+    max-width: 400px;
+    margin: 60px auto;
+}
+
+@media (max-width: 700px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .navbar { flex-direction: column; align-items: flex-start; }
+}
