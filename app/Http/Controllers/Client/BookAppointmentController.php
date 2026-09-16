@@ -12,7 +12,16 @@ class BookAppointmentController extends Controller
     public function create()
     {
         $pets = Auth::user()->pets;
-        return view('client.book_appointment', compact('pets'));
+
+        $services = [
+            ['name' => 'Annual Check-Up', 'duration' => 30, 'price' => 350],
+            ['name' => 'Vaccination', 'duration' => 15, 'price' => 500],
+            ['name' => 'Consultation', 'duration' => 45, 'price' => 400],
+            ['name' => 'Grooming', 'duration' => 60, 'price' => 600],
+            ['name' => 'Dental Care', 'duration' => 40, 'price' => 550],
+        ];
+
+        return view('client.book_appointment', compact('pets', 'services'));
     }
 
     public function store(Request $request)

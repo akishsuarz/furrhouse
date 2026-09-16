@@ -1,29 +1,144 @@
-@extends('layouts.app')
+@extends('layouts.client-portal')
 @section('content')
-<h1>My Pets</h1>
 
-@forelse($pets as $pet)
-<div class="card">
-    <h2>{{ $pet->pet_name }}</h2>
-    <p><strong>Species/Breed:</strong> {{ $pet->species }} / {{ $pet->breed }}</p>
-    <p><strong>Sex:</strong> {{ $pet->sex }}</p>
-    <p><strong>Public QR Profile:</strong>
-        <a href="{{ route('pet.public', $pet->qr_uuid) }}" target="_blank">{{ route('pet.public', $pet->qr_uuid) }}</a>
-    </p>
-
-    <h3>Medical Records</h3>
-    @forelse($pet->medicalRecords as $r)
-        <div style="border-bottom:1px solid var(--border); padding:8px 0;">
-            <strong>{{ $r->record_date }}</strong> — {{ $r->diagnosis ?: 'No diagnosis noted' }}
-            @if($r->prescription)
-                <a href="{{ route('client.prescription.otp', $r) }}" class="btn" style="padding:4px 10px; margin-left:10px;">View Prescription (OTP required)</a>
-            @endif
-        </div>
-    @empty
-        <p>No medical records yet.</p>
-    @endforelse
+<div class="portal-greeting">
+    <h1>My Pets</h1>
+    <p>Manage your registered pets and their basic info.</p>
 </div>
-@empty
-<p>No pets registered yet.</p>
-@endforelse
+
+<div class="portal-grid">
+    <div>
+        @forelse($pets as $pet)
+        <div class="panel">
+            <div class="panel-head">
+                <h2>
+                    @if($pet->photo_url)
+                        <img src="{{ $pet->photo_url }}" alt="{{ $pet->pet_name }}" style="width:28px; height:28px; border-radius:50%; object-fit:cover; vertical-align:middle; margin-right:6px;">
+                    @else
+                        🐾
+                    @endif
+                    {{ $pet->pet_name }}
+                </h2>
+                @if($pet->hasQr())
+                    <a href="{{ route('pet.public', $pet->qr_uuid) }}" target="_blank" class="pill-btn">Preview public page</a>
+                @else
+                    <span class="pill-btn" style="background:#F3ECE1; color:#8A6D3B;">No RFID tag yet</span>
+                @endif
+            </div>
+
+            <div style="display:flex; gap:18px; align-items:flex-start; margin-bottom:14px;">
+                <div style="text-align:center; flex-shrink:0;">
+                    @if($pet->hasQr())
+                        <div id="qr-{{ $pet->id }}" style="padding:8px; background:white; border:1px solid var(--line); border-radius:8px; display:inline-block;"></div>
+                        <div style="font-size:0.72rem; color:#8a877c; margin-top:4px;">Scan to identify {{ $pet->pet_name }}</div>
+                    @else
+                        <div style="width:100px; height:100px; background:#F3ECE1; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:1.6rem;">🔒</div>
+                        <div style="font-size:0.68rem; color:#8a877c; margin-top:4px; max-width:100px;">Visit the clinic to link an RFID tag and unlock this pet's QR code</div>
+                    @endif
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px 18px; font-size:0.88rem; flex:1;">
+                    <div><strong>Species:</strong> {{ $pet->species }}</div>
+                    <div><strong>Breed:</strong> {{ $pet->breed ?: '—' }}</div>
+                    <div><strong>Color:</strong> {{ $pet->color ?: '—' }}</div>
+                    <div><strong>Sex:</strong> {{ $pet->sex ?: '—' }}</div>
+                    <div><strong>Birthdate:</strong> {{ $pet->birthdate ? \Carbon\Carbon::parse($pet->birthdate)->format('M d, Y') : '—' }}</div>
+                    <div><strong>Weight:</strong> {{ $pet->weight ? $pet->weight . ' kg' : '—' }}</div>
+                </div>
+            </div>
+
+            @if($pet->past_diseases)
+            <div style="background:var(--leaf-pale); border-radius:8px; padding:10px 12px; font-size:0.85rem; margin-bottom:10px;">
+                <strong>Past diseases / notes:</strong> {{ $pet->past_diseases }}
+            </div>
+            @endif
+
+            <h3 style="font-size:0.88rem; margin:14px 0 6px;">Medical Records</h3>
+            @forelse($pet->medicalRecords as $r)
+                <div style="border-bottom:1px solid var(--line); padding:8px 0; font-size:0.85rem;">
+                    <strong>{{ $r->record_date }}</strong> — {{ $r->diagnosis ?: 'No diagnosis noted' }}
+                    @if($r->prescription)
+                        <a href="{{ route('client.prescription.otp', $r) }}" class="pill-btn" style="margin-left:8px;">View Prescription</a>
+                    @endif
+                </div>
+            @empty
+                <p style="font-size:0.85rem; color:#6b675e;">No medical records yet.</p>
+            @endforelse
+        </div>
+        @empty
+        <div class="panel">
+            <p style="color:#6b675e; font-size:0.9rem;">No pets registered yet — add your first one using the form.</p>
+        </div>
+        @endforelse
+    </div>
+
+    <div>
+        <div class="panel">
+            <div class="panel-head"><h2>+ Add a Pet</h2></div>
+
+            <form method="POST" action="{{ route('client.my_pets.store') }}" enctype="multipart/form-data">
+                @csrf
+                <label style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:4px;">Pet Photo</label>
+                <input type="file" name="photo" accept="image/*" style="width:100%; margin-bottom:12px;">
+
+                <label style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:4px;">Pet Name</label>
+                <input type="text" name="pet_name" required style="width:100%; padding:9px 12px; border:1.5px solid var(--line); border-radius:8px; margin-bottom:12px;">
+
+                <label style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:4px;">Species</label>
+                <select name="species_select" id="speciesSelect" required style="width:100%; padding:9px 12px; border:1.5px solid var(--line); border-radius:8px; margin-bottom:8px;">
+                    <option value="">-- Select Species --</option>
+                    @foreach($speciesOptions as $sp)
+                        <option value="{{ $sp }}">{{ $sp }}</option>
+                    @endforeach
+                    <option value="Other">Other</option>
+                </select>
+
+                <input type="text" name="species_other" id="speciesOtherInput" placeholder="Please specify species"
+                       style="display:none; width:100%; padding:9px 12px; border:1.5px solid var(--line); border-radius:8px; margin-bottom:12px;">
+
+                <label style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:4px;">Breed</label>
+                <input type="text" name="breed" style="width:100%; padding:9px 12px; border:1.5px solid var(--line); border-radius:8px; margin-bottom:12px;">
+
+                <label style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:4px;">Color</label>
+                <input type="text" name="color" placeholder="e.g. Brown, White, Black" style="width:100%; padding:9px 12px; border:1.5px solid var(--line); border-radius:8px; margin-bottom:12px;">
+
+                <label style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:4px;">Sex</label>
+                <select name="sex" style="width:100%; padding:9px 12px; border:1.5px solid var(--line); border-radius:8px; margin-bottom:12px;">
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                </select>
+
+                <label style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:4px;">Birthdate</label>
+                <input type="date" name="birthdate" style="width:100%; padding:9px 12px; border:1.5px solid var(--line); border-radius:8px; margin-bottom:12px;">
+
+                <label style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:4px;">Weight (kg)</label>
+                <input type="number" step="0.01" name="weight" style="width:100%; padding:9px 12px; border:1.5px solid var(--line); border-radius:8px; margin-bottom:12px;">
+
+                <label style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:4px;">Past Diseases / Notes</label>
+                <textarea name="past_diseases" rows="3" placeholder="e.g. previous ear infection, allergy to chicken..." style="width:100%; padding:9px 12px; border:1.5px solid var(--line); border-radius:8px; margin-bottom:14px; font-family:inherit;"></textarea>
+
+                <button type="submit" class="confirm-btn">Add Pet</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const petQrData = @json($pets->filter(fn($p) => $p->hasQr())->map(fn($p) => ['id' => $p->id, 'url' => route('pet.public', $p->qr_uuid)])->values());
+
+petQrData.forEach(pet => {
+    const el = document.getElementById('qr-' + pet.id);
+    if (el) {
+        new QRCode(el, { text: pet.url, width: 100, height: 100 });
+    }
+});
+
+const speciesSelect = document.getElementById('speciesSelect');
+const speciesOther = document.getElementById('speciesOtherInput');
+speciesSelect.addEventListener('change', () => {
+    speciesOther.style.display = speciesSelect.value === 'Other' ? 'block' : 'none';
+    speciesOther.required = speciesSelect.value === 'Other';
+});
+</script>
 @endsection

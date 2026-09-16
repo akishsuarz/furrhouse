@@ -1,0 +1,97 @@
+/* ============================================================
+   Furrhouse VCMS - Admin-specific additions
+   ============================================================ */
+
+.admin-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.admin-topbar input[type="search"] {
+    width: 260px;
+    padding: 9px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.85rem;
+}
+
+.admin-topbar-icons {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.admin-bell {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: white;
+    border: 1.5px solid var(--danger);
+    color: var(--danger);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.stat-row-5 {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.stat-card-small {
+    background: white;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+}
+
+.stat-card-small.tag-alert { border-color: var(--danger); }
+
+.stat-card-small .tag-pill {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    display: inline-block;
+    margin-bottom: 6px;
+}
+.tag-pill.today { background: var(--leaf-pale); color: var(--leaf-dark); }
+.tag-pill.active { background: #DCEAF5; color: #2A5D8A; }
+.tag-pill.alert { background: #FBE7E2; color: var(--danger); }
+
+.stat-card-small .num { font-size: 1.5rem; font-weight: 700; }
+.stat-card-small .label { font-size: 0.78rem; color: #6b675e; margin-top: 2px; }
+
+table.admin-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+table.admin-table th { text-align: left; padding: 8px 6px; color: #8a877c; font-size: 0.72rem; text-transform: uppercase; border-bottom: 1px solid var(--line); }
+table.admin-table td { padding: 10px 6px; border-bottom: 1px solid #f0eee6; }
+
+.status-pill { padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+.status-pill.done, .status-pill.paid, .status-pill.active, .status-pill.ok { background: var(--leaf-pale); color: var(--leaf-dark); }
+.status-pill.in-progress, .status-pill.waiting, .status-pill.pending, .status-pill.low { background: #FCE9D4; color: #A3651A; }
+.status-pill.critical, .status-pill.inactive, .status-pill.off-duty { background: #FBE7E2; color: var(--danger); }
+
+.role-pill { padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: var(--leaf-pale); color: var(--leaf-dark); }
+.role-pill.vet { background: #DCEAF5; color: #2A5D8A; }
+.role-pill.frontdesk { background: #F3ECE1; color: #8A6D3B; }
+.role-pill.groomer { background: #EAE2F5; color: #6A4C9C; }
+
+.avatar-circle {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.78rem; font-weight: 700; color: white;
+    flex-shrink: 0;
+}
+
+.filter-toggle { display: flex; gap: 6px; }
+.filter-toggle button {
+    background: white; border: 1px solid var(--line); border-radius: 999px;
+    padding: 5px 14px; font-size: 0.78rem; cursor: pointer;
+}
+.filter-toggle button.active { background: var(--leaf); color: white; border-color: var(--leaf); }

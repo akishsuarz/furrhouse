@@ -2,18 +2,30 @@
 
 namespace App\Models;
 
+use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
-    use Notifiable;
+    use Notifiable, MustVerifyEmailTrait;
 
     protected $fillable = [
-        'full_name', 'email', 'password', 'role', 'contact_number', 'address',
+        'full_name', 'username', 'email', 'password', 'role',
+        'is_active', 'contact_number', 'address',
     ];
 
     protected $hidden = ['password', 'remember_token'];
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'last_login_at' => 'datetime',
+            'is_active' => 'boolean',
+        ];
+    }
 
     public function pets()
     {
@@ -23,5 +35,6 @@ class User extends Authenticatable
     public function isAdmin(): bool { return $this->role === 'admin'; }
     public function isVet(): bool { return $this->role === 'vet'; }
     public function isFrontDesk(): bool { return $this->role === 'frontdesk'; }
+    public function isGroomer(): bool { return $this->role === 'groomer'; }
     public function isClient(): bool { return $this->role === 'client'; }
 }

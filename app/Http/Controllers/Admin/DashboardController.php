@@ -4,24 +4,38 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
+use App\Models\Billing;
 use App\Models\Inventory;
 use App\Models\Pet;
-use App\Models\User;
 
 class DashboardController extends Controller
 {
     public function index()
     {
+        $todayAppointments = Appointment::with(['pet', 'client'])
+            ->whereDate('appointment_date', today())
+            ->orderBy('appointment_time')
+            ->get();
+
+        $recentBillings = Billing::with(['appointment.pet'])
+            ->orderByDesc('created_at')
+            ->limit(5)
+            ->get();
+
+        $todayRevenue = Billing::whereDate('created_at', today())
+            ->where('payment_status', 'paid')
+            ->get()
+            ->sum(fn ($b) => $b->total_amount);
+
         return view('admin.dashboard', [
-            'total_clients' => User::where('role', 'client')->count(),
-            'total_pets' => Pet::count(),
-            'today_appts' => Appointment::whereDate('appointment_date', today())->count(),
-            'low_stock' => Inventory::whereColumn('quantity', '<=', 'reorder_level')->count(),
-            'recent_appts' => Appointment::with(['pet', 'client'])
-                ->orderByDesc('appointment_date')
-                ->orderByDesc('appointment_time')
-                ->limit(8)
-                ->get(),
+            'todayApptCount' => $todayAppointments->count(),
+            'activeCheckIns' => $todayAppointments->where('status', 'checked_in')->count(),
+            'todayBillingCount' => Billing::whereDate('created_at', today())->count(),
+            'lowStockCount' => Inventory::whereColumn('quantity', '<=', 'reorder_level')->count(),
+            'totalPets' => Pet::where('is_guest', false)->count(),
+            'todayAppointments' => $todayAppointments,
+            'recentBillings' => $recentBillings,
+            'todayRevenue' => $todayRevenue,
         ]);
     }
 }

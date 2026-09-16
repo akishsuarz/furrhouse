@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+    body { font-family: 'Helvetica', Arial, sans-serif; color: #232323; font-size: 12px; }
+    .header { text-align: center; margin-bottom: 20px; border-bottom: 3px solid #6FA828; padding-bottom: 14px; }
+    .header img { width: 60px; }
+    .header h1 { color: #4A7A1E; font-size: 20px; margin: 8px 0 2px; }
+    .header p { color: #6b675e; margin: 0; font-size: 12px; }
+
+    .section-title { background: #EAF4DE; color: #4A7A1E; font-weight: bold; padding: 6px 10px; margin-top: 18px; font-size: 13px; }
+
+    table.data { width: 100%; border-collapse: collapse; margin-top: 6px; }
+    table.data th, table.data td { border: 1px solid #E4E0D2; padding: 6px 10px; text-align: left; font-size: 11px; }
+    table.data th { background: #F7F5EF; color: #6b675e; }
+
+    .stat-grid { width: 100%; margin-top: 6px; }
+    .stat-grid td { width: 25%; border: 1px solid #E4E0D2; padding: 10px; vertical-align: top; }
+    .stat-label { font-size: 9px; color: #8a877c; text-transform: uppercase; }
+    .stat-value { font-size: 16px; font-weight: bold; color: #232323; }
+    .stat-change-up { color: #4A7A1E; font-size: 10px; }
+    .stat-change-down { color: #A23A2C; font-size: 10px; }
+
+    .footer { margin-top: 30px; text-align: center; color: #a09c8f; font-size: 9px; border-top: 1px solid #E4E0D2; padding-top: 8px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+    <img src="{{ public_path('images/furrhouse-logo.jpeg') }}" alt="Furrhouse">
+    <h1>Analytics Summary Report</h1>
+    <p>Furrhouse Veterinary Clinic — {{ $monthLabel }}</p>
+</div>
+
+<table class="stat-grid">
+    <tr>
+        <td>
+            <div class="stat-label">Monthly Patients</div>
+            <div class="stat-value">{{ $monthlyPatients }}</div>
+            @if($patientsChange !== null)
+                <div class="{{ $patientsChange >= 0 ? 'stat-change-up' : 'stat-change-down' }}">{{ $patientsChange >= 0 ? '+' : '' }}{{ $patientsChange }}% vs last month</div>
+            @endif
+        </td>
+        <td>
+            <div class="stat-label">Monthly Revenue</div>
+            <div class="stat-value">₱{{ number_format($monthlyRevenue, 0) }}</div>
+            @if($revenueChange !== null)
+                <div class="{{ $revenueChange >= 0 ? 'stat-change-up' : 'stat-change-down' }}">{{ $revenueChange >= 0 ? '+' : '' }}{{ $revenueChange }}% vs last month</div>
+            @endif
+        </td>
+        <td>
+            <div class="stat-label">Top Service</div>
+            <div class="stat-value" style="font-size:13px;">{{ $topService->service_type ?? '—' }}</div>
+            <div style="font-size:10px; color:#8a877c;">{{ $topService->total ?? 0 }} sessions</div>
+        </td>
+        <td>
+            <div class="stat-label">Common Diagnosis</div>
+            <div class="stat-value" style="font-size:13px;">{{ $commonDiagnosis->diagnosis ?? '—' }}</div>
+            <div style="font-size:10px; color:#8a877c;">{{ $commonDiagnosis->total ?? 0 }} cases</div>
+        </td>
+    </tr>
+</table>
+
+<div class="section-title">Monthly Appointment Trend (Last 6 Months)</div>
+<table class="data">
+    <tr><th>Month</th><th>Appointments</th></tr>
+    @forelse($monthlyTrend as $m)
+        <tr><td>{{ $m->label }}</td><td>{{ $m->total }}</td></tr>
+    @empty
+        <tr><td colspan="2">No data.</td></tr>
+    @endforelse
+</table>
+
+<div class="section-title">Service Breakdown</div>
+<table class="data">
+    <tr><th>Service</th><th>Bookings</th><th>Percentage</th></tr>
+    @forelse($serviceBreakdown as $s)
+        <tr><td>{{ $s->service_type }}</td><td>{{ $s->total }}</td><td>{{ round(($s->total / $serviceTotal) * 100) }}%</td></tr>
+    @empty
+        <tr><td colspan="3">No data.</td></tr>
+    @endforelse
+</table>
+
+<div class="section-title">Top Diagnoses</div>
+<table class="data">
+    <tr><th>Diagnosis</th><th>Cases</th></tr>
+    @forelse($topDiagnoses as $d)
+        <tr><td>{{ $d->diagnosis }}</td><td>{{ $d->total }}</td></tr>
+    @empty
+        <tr><td colspan="2">No data.</td></tr>
+    @endforelse
+</table>
+
+<div class="section-title">Patients by Species</div>
+<table class="data">
+    <tr><th>Species</th><th>Count</th><th>Percentage</th></tr>
+    @forelse($speciesBreakdown as $s)
+        <tr><td>{{ $s->species ?: 'Unknown' }}</td><td>{{ $s->total }}</td><td>{{ round(($s->total / $speciesTotal) * 100) }}%</td></tr>
+    @empty
+        <tr><td colspan="3">No data.</td></tr>
+    @endforelse
+</table>
+
+<div class="section-title">Most Dispensed Items</div>
+<table class="data">
+    <tr><th>Item</th><th>Category</th><th>Quantity Dispensed</th></tr>
+    @forelse($topDispensed as $log)
+        <tr><td>{{ $log->inventory->item_name ?? 'Deleted item' }}</td><td>{{ $log->inventory->category ?? '—' }}</td><td>{{ $log->total }}</td></tr>
+    @empty
+        <tr><td colspan="3">No stock taken this month.</td></tr>
+    @endforelse
+</table>
+
+<div class="footer">
+    Generated by Furrhouse Veterinary Clinic Management System — MNTSDEV Project — {{ now()->format('F j, Y g:i A') }}
+</div>
+
+</body>
+</html>

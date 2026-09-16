@@ -20,11 +20,12 @@
             @elseif(auth()->user()->role === 'vet')
                 <a href="{{ route('vet.dashboard') }}">Dashboard</a>
                 <a href="{{ route('vet.ehr') }}">Medical Records</a>
-            @elseif(auth()->user()->role === 'frontdesk')
+             @elseif(auth()->user()->role === 'frontdesk')
                 <a href="{{ route('frontdesk.dashboard') }}">Dashboard</a>
                 <a href="{{ route('frontdesk.checkin') }}">Check-In</a>
                 <a href="{{ route('frontdesk.link_tag') }}">Link RFID/QR</a>
                 <a href="{{ route('frontdesk.billing') }}">Billing</a>
+                <a href="{{ route('frontdesk.quick_visit') }}">Quick Visit</a>
             @elseif(auth()->user()->role === 'client')
                 <a href="{{ route('client.dashboard') }}">Dashboard</a>
                 <a href="{{ route('client.book') }}">Book Appointment</a>

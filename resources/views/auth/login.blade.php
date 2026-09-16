@@ -1,21 +1,49 @@
-@extends('layouts.app')
+@extends('layouts.auth')
 @section('content')
-<div class="login-wrapper">
-    <div class="card">
-        <h2>Log In</h2>
-        <form method="POST" action="{{ route('login') }}">
-            @csrf
-            <label>Email</label>
-            <input type="email" name="email" value="{{ old('email') }}" required>
+<div class="auth-screen">
+    <div class="auth-brand">
+        <img src="{{ asset('images/furrhouse-logo.jpeg') }}" alt="Furrhouse Veterinary Clinic" class="auth-logo">
+        <p class="auth-tagline">"Premium care, proven excellence"</p>
+        <p class="auth-subtext">Everything your pet needs, in one place.</p>
+    </div>
 
-            <label>Password</label>
-            <input type="password" name="password" required>
+    <div class="auth-form-side">
+        <div class="auth-form-wrap">
+            <h1>Sign in to your account</h1>
 
-            <button class="btn" style="margin-top:18px; width:100%;">Log In</button>
-        </form>
-        <p style="margin-top:14px; font-size:0.9rem;">
-            No account yet? <a href="{{ route('register') }}">Register as a client</a>
-        </p>
+            @if(session('success'))
+                <div class="auth-alert-success">{{ session('success') }}</div>
+            @endif
+            @if($errors->any())
+                <div class="auth-alert-error">{{ $errors->first() }}</div>
+            @endif
+
+            <form method="POST" action="{{ route('login') }}">
+                @csrf
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus>
+
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+
+                <div class="auth-row-between">
+                    <label><input type="checkbox" checked disabled> Remember me</label>
+                    <a href="{{ route('password.request') }}">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="auth-btn-primary">Log in</button>
+            </form>
+
+            <div class="auth-divider">or</div>
+
+            <a href="{{ route('register') }}" class="auth-btn-secondary">
+                🐾 Register as Pet Owner
+            </a>
+
+            <p class="auth-footnote">
+                Staff accounts are created by the clinic administrator.
+            </p>
+        </div>
     </div>
 </div>
 @endsection

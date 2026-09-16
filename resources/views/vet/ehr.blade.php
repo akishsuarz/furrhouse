@@ -43,7 +43,25 @@
 
             <button class="btn" style="margin-top:16px;">Save Record</button>
         </form>
+
+        <h3 style="margin-top:24px;">Record Vaccination</h3>
+        <form method="POST" action="{{ route('vet.ehr.vaccination.store') }}">
+            @csrf
+            <input type="hidden" name="pet_id" value="{{ $pet->id }}">
+
+            <label>Vaccine Name</label>
+            <input type="text" name="vaccine_name" required>
+
+            <label>Date Given</label>
+            <input type="date" name="date_given" required>
+
+            <label>Next Dose Due (optional)</label>
+            <input type="date" name="due_date">
+
+            <button class="btn" style="margin-top:16px;">Save Vaccination</button>
+        </form>
     </div>
+
 
     <div class="card">
         <h2>Medical History</h2>
@@ -56,6 +74,19 @@
             </div>
         @empty
             <p>No records yet for this pet.</p>
+        @endforelse
+
+        <h2 style="margin-top:24px;">Vaccination History</h2>
+        @forelse($pet->vaccinations as $v)
+            <div style="border-bottom:1px solid var(--border); padding:10px 0;">
+                <strong>{{ $v->vaccine_name }}</strong>
+                <p>Given: {{ $v->date_given->format('M d, Y') }}</p>
+                @if($v->due_date)
+                    <p>Next dose due: {{ $v->due_date->format('M d, Y') }}</p>
+                @endif
+            </div>
+        @empty
+            <p>No vaccinations recorded yet.</p>
         @endforelse
     </div>
 </div>

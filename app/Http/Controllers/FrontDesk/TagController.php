@@ -5,13 +5,10 @@ namespace App\Http\Controllers\FrontDesk;
 use App\Http\Controllers\Controller;
 use App\Models\Pet;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class TagController extends Controller
 {
-    // Step from the Q&A:
-    // "A staff scans a new/blank RFID at the front desk. The system reads
-    // the unique serial number... Staff prints the generated QR then
-    // sticks it to the RFID dog tag."
     public function form()
     {
         $pets = Pet::with('owner')->orderBy('pet_name')->get();
@@ -26,10 +23,17 @@ class TagController extends Controller
         ]);
 
         $pet = Pet::findOrFail($data['pet_id']);
-        $pet->update(['rfid_serial' => $data['rfid_serial']]);
-        // qr_uuid already exists from registration - the RFID now points to the same pet ID.
+
+        // The QR is generated right here, the moment an RFID tag is
+        // physically linked - not at registration. This keeps the QR
+        // feature exclusive to pets that have actually visited the clinic.
+        $pet->update([
+            'rfid_serial' => $data['rfid_serial'],
+            'qr_uuid' => $pet->qr_uuid ?? (string) Str::uuid(),
+        ]);
 
         return back()->with('success', "RFID {$data['rfid_serial']} linked to {$pet->pet_name}. QR code below is ready to print.")
             ->with('linked_pet', $pet);
     }
 }
+
