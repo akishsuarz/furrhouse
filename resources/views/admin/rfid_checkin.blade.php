@@ -17,7 +17,7 @@
 
 <div class="portal-grid">
     <div class="panel">
-        <div class="panel-head"><h2>📡 Recent Check-Ins</h2></div>
+        <div class="panel-head"><h2>Recent Check-Ins</h2></div>
         <table class="admin-table">
             <tr><th>Scanned At</th><th>Pet</th><th>Owner</th><th>Appointment</th></tr>
             @forelse($recentCheckIns as $c)
@@ -40,7 +40,7 @@
     </div>
 
     <div class="panel" style="background:#F3ECE1; border-color:#C9A96A;">
-        <div class="panel-head"><h2 style="color:#8A6D3B;">🔒 Pets Without RFID Tag</h2></div>
+        <div class="panel-head"><h2 style="color:#8A6D3B;">Pets Without RFID Tag</h2></div>
         <p style="font-size:0.8rem; color:#8A6D3B; margin-top:-8px; margin-bottom:12px;">
             These pets don't have a QR code yet either — link a tag via Front Desk → Link RFID/QR.
         </p>
@@ -53,7 +53,7 @@
             <span style="color:#8a877c; font-size:0.8rem;">{{ $p->species }}</span>
         </div>
         @empty
-        <p style="font-size:0.85rem; color:#6b675e;">Every registered pet has an RFID tag linked. 🎉</p>
+        <p style="font-size:0.85rem; color:#6b675e;">Every registered pet has an RFID tag linked.</p>
         @endforelse
     </div>
 </div>

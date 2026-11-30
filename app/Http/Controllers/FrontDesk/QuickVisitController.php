@@ -2,62 +2,92 @@
 
 namespace App\Http\Controllers\FrontDesk;
 
+use App\Http\Controllers\Client\MyPetsController;
 use App\Http\Controllers\Controller;
-use App\Models\Appointment;
-use App\Models\Billing;
 use App\Models\Pet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
+// Walk-in registration: a pet owner without a website account, with one or more pets.
 class QuickVisitController extends Controller
 {
     public function create()
     {
-        return view('frontdesk.quick_visit');
+        // Latest walk-in pets, so the front desk can see the registration worked
+        // and jump to "create online account" or "billing".
+        $recentPets = Pet::where('is_guest', true)
+            ->orderByDesc('created_at')
+            ->limit(10)
+            ->get();
+
+        return view('frontdesk.quick_visit', [
+            'speciesOptions' => MyPetsController::SPECIES_OPTIONS,
+            'recentPets' => $recentPets,
+        ]);
     }
 
     public function store(Request $request)
     {
         $data = $request->validate([
-            'guest_owner_name' => ['required', 'string', 'max:100'],
-            'guest_owner_contact' => ['nullable', 'string'],
-            'pet_name' => ['required', 'string', 'max:100'],
-            'species' => ['required', 'string'],
-            'service_type' => ['required', 'string'],
-            'service_fee' => ['required', 'numeric', 'min:0'],
-            'medicine_fee' => ['nullable', 'numeric', 'min:0'],
-            'notes' => ['nullable', 'string'],
+            'owner_last_name' => ['required', 'string', 'max:50'],
+            'owner_first_name' => ['required', 'string', 'max:50'],
+            'owner_middle_name' => ['nullable', 'string', 'max:50'],
+            'owner_contact' => ['nullable', 'string', 'max:30'],
+            'pets' => ['required', 'array', 'min:1', 'max:10'],
+            'pets.*.pet_name' => ['required', 'string', 'max:100'],
+            'pets.*.species' => ['required', 'string', 'max:50'],
+            'pets.*.species_other' => ['nullable', 'required_if:pets.*.species,Other', 'string', 'max:50'],
+            'pets.*.size' => ['required', 'in:small,medium,large,extra_large'],
+            'pets.*.weight' => ['nullable', 'numeric', 'min:0'],
+            'pets.*.breed' => ['nullable', 'string', 'max:100'],
+            'pets.*.sex' => ['nullable', 'in:Male,Female'],
+            'pets.*.color' => ['nullable', 'string', 'max:50'],
+            'pets.*.birthdate' => ['nullable', 'date', 'before_or_equal:today'],
+        ], [
+            'pets.*.pet_name.required' => 'Please enter the name of each pet.',
+            'pets.*.species.required' => 'Please choose the species of each pet.',
+            'pets.*.size.required' => 'Please choose the size of each pet.',
+            'pets.*.species_other.required_if' => 'Please specify the species when "Other" is chosen.',
         ]);
 
-        DB::transaction(function () use ($data) {
-            $pet = Pet::create([
-                'owner_id' => null,
-                'is_guest' => true,
-                'guest_owner_name' => $data['guest_owner_name'],
-                'guest_owner_contact' => $data['guest_owner_contact'] ?? null,
-                'pet_name' => $data['pet_name'],
-                'species' => $data['species'],
-            ]);
+        $petNames = DB::transaction(function () use ($data) {
+            $names = [];
 
-            $appointment = Appointment::create([
-                'pet_id' => $pet->id,
-                'client_id' => null,
-                'service_type' => $data['service_type'],
-                'appointment_date' => today(),
-                'appointment_time' => now()->format('H:i:s'),
-                'status' => 'completed',
-                'notes' => $data['notes'] ?? null,
-            ]);
+            foreach ($data['pets'] as $p) {
+                $species = ($p['species'] === 'Other')
+                    ? (trim($p['species_other'] ?? '') ?: 'Other')
+                    : $p['species'];
 
-            Billing::create([
-                'appointment_id' => $appointment->id,
-                'client_id' => null,
-                'service_fee' => $data['service_fee'],
-                'medicine_fee' => $data['medicine_fee'] ?? 0,
-                'payment_status' => 'unpaid',
-            ]);
+                Pet::create([
+                    'owner_id' => null,
+                    'is_guest' => true,
+                    'guest_owner_last_name' => $data['owner_last_name'],
+                    'guest_owner_first_name' => $data['owner_first_name'],
+                    'guest_owner_middle_name' => $data['owner_middle_name'] ?? null,
+                    'guest_owner_contact' => $data['owner_contact'] ?? null,
+                    'pet_name' => $p['pet_name'],
+                    'species' => $species,
+                    'size' => $p['size'],
+                    'weight' => $p['weight'] ?? null,
+                    'breed' => $p['breed'] ?? null,
+                    'sex' => $p['sex'] ?? null,
+                    'color' => $p['color'] ?? null,
+                    'birthdate' => $p['birthdate'] ?? null,
+                ]);
+
+                $names[] = $p['pet_name'];
+            }
+
+            return $names;
         });
 
-        return redirect()->route('frontdesk.dashboard')->with('success', "Walk-in visit recorded for {$data['pet_name']} ({$data['guest_owner_name']}).");
+        $count = count($petNames);
+        $owner = $data['owner_first_name'] . ' ' . $data['owner_last_name'];
+        $petWord = $count > 1 ? 'pets' : 'pet';
+
+        return redirect()->route('frontdesk.quick_visit')->with(
+            'success',
+            "Registered {$owner} with {$count} {$petWord} (" . implode(', ', $petNames) . '). They now appear in Admin → Records.'
+        );
     }
 }

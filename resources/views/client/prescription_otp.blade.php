@@ -1,5 +1,10 @@
 @extends('layouts.app')
 @section('content')
+
+<p style="margin:0 0 12px;">
+    <a href="{{ route('client.pet.show', $record->pet_id) }}" class="btn" style="text-decoration:none; display:inline-block;">← Back to {{ $record->pet->pet_name }}'s profile</a>
+</p>
+
 <h1>Verify to View Prescription</h1>
 <p style="color:var(--muted); font-size:0.9rem;">
     For your security, a one-time code is required to view sensitive medical documents. In production this is emailed to you; here it's shown directly since this demo has no email server connected.

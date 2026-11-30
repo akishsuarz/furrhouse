@@ -8,7 +8,7 @@
 </head>
 <body>
 <header class="navbar">
-    <div class="navbar-brand">🐾 Furrhouse VCMS</div>
+    <div class="navbar-brand">Furrhouse VCMS</div>
     <nav>
         @auth
             <span class="welcome-text">Hi, {{ auth()->user()->full_name }} ({{ auth()->user()->role }})</span>
@@ -19,17 +19,21 @@
                 <a href="{{ route('admin.analytics') }}">Analytics</a>
             @elseif(auth()->user()->role === 'vet')
                 <a href="{{ route('vet.dashboard') }}">Dashboard</a>
+                <a href="{{ route('vet.schedule') }}">My Schedule</a>
                 <a href="{{ route('vet.ehr') }}">Medical Records</a>
-             @elseif(auth()->user()->role === 'frontdesk')
+                <a href="{{ route('vet.inventory') }}">Inventory</a>
+            @elseif(auth()->user()->role === 'groomer')
+                <a href="{{ route('groomer.schedule') }}">My Schedule</a>
+            @elseif(auth()->user()->role === 'frontdesk')
                 <a href="{{ route('frontdesk.dashboard') }}">Dashboard</a>
+                <a href="{{ route('frontdesk.schedule') }}">Schedule</a>
                 <a href="{{ route('frontdesk.checkin') }}">Check-In</a>
-                <a href="{{ route('frontdesk.link_tag') }}">Link RFID/QR</a>
+                <a href="{{ route('frontdesk.find') }}">Find Pet / Owner</a>
                 <a href="{{ route('frontdesk.billing') }}">Billing</a>
-                <a href="{{ route('frontdesk.quick_visit') }}">Quick Visit</a>
             @elseif(auth()->user()->role === 'client')
                 <a href="{{ route('client.dashboard') }}">Dashboard</a>
                 <a href="{{ route('client.book') }}">Book Appointment</a>
-                <a href="{{ route('client.my_pets') }}">My Pets</a>
+                <a href="{{ route('client.my_pets') }}">My Pet Records</a>
                 <a href="{{ route('client.pre_consult') }}">Pre-Consultation</a>
             @endif
 
@@ -57,7 +61,8 @@
     @yield('content')
 </main>
 <footer class="footer">
-    <p>&copy; {{ date('Y') }} Furrhouse Veterinary Clinic Management System - MNTSDEV Project</p>
+    <p>&copy; {{ date('Y') }} Furrhouse Veterinary Clinic Management System</p>
 </footer>
+@include('partials.portal-extras')
 </body>
 </html>

@@ -1,120 +1,109 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta charset="UTF-8">
-<style>
-    body { font-family: 'Helvetica', Arial, sans-serif; color: #232323; font-size: 12px; }
-    .header { text-align: center; margin-bottom: 20px; border-bottom: 3px solid #6FA828; padding-bottom: 14px; }
-    .header img { width: 60px; }
-    .header h1 { color: #4A7A1E; font-size: 20px; margin: 8px 0 2px; }
-    .header p { color: #6b675e; margin: 0; font-size: 12px; }
-
-    .section-title { background: #EAF4DE; color: #4A7A1E; font-weight: bold; padding: 6px 10px; margin-top: 18px; font-size: 13px; }
-
-    table.data { width: 100%; border-collapse: collapse; margin-top: 6px; }
-    table.data th, table.data td { border: 1px solid #E4E0D2; padding: 6px 10px; text-align: left; font-size: 11px; }
-    table.data th { background: #F7F5EF; color: #6b675e; }
-
-    .stat-grid { width: 100%; margin-top: 6px; }
-    .stat-grid td { width: 25%; border: 1px solid #E4E0D2; padding: 10px; vertical-align: top; }
-    .stat-label { font-size: 9px; color: #8a877c; text-transform: uppercase; }
-    .stat-value { font-size: 16px; font-weight: bold; color: #232323; }
-    .stat-change-up { color: #4A7A1E; font-size: 10px; }
-    .stat-change-down { color: #A23A2C; font-size: 10px; }
-
-    .footer { margin-top: 30px; text-align: center; color: #a09c8f; font-size: 9px; border-top: 1px solid #E4E0D2; padding-top: 8px; }
-</style>
+    <meta charset="UTF-8">
+    <title>Analytics — {{ $periodLabel }}</title>
+    <style>
+        body { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 11px; color: #232323; margin: 26px; }
+        h1 { font-size: 18px; color: #4A7A1E; margin: 0 0 2px; }
+        h2 { font-size: 13px; color: #4A7A1E; margin: 18px 0 6px; border-bottom: 2px solid #6FA828; padding-bottom: 3px; }
+        .sub { color: #6b675e; margin-bottom: 10px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 4px; }
+        th { background: #EAF4DE; text-align: left; padding: 5px 6px; border: 1px solid #D9D6C8; }
+        td { padding: 5px 6px; border: 1px solid #D9D6C8; }
+        td.n, th.n { text-align: right; }
+        .note { font-size: 10px; color: #6b675e; }
+    </style>
 </head>
 <body>
+@php
+    $money = fn ($n) => '₱' . number_format($n, 2);
+    $s = $summary;
+    $focus = $service !== null;
+@endphp
 
-<div class="header">
-    <img src="{{ public_path('images/furrhouse-logo.jpeg') }}" alt="Furrhouse">
-    <h1>Analytics Summary Report</h1>
-    <p>Furrhouse Veterinary Clinic — {{ $monthLabel }}</p>
-</div>
+<h1>Furrhouse Veterinary Clinic — Analytics</h1>
+<div class="sub">{{ $periodLabel }} · {{ $focus ? 'Only: ' . $service->name : 'All services' }} · Created {{ now()->format('M d, Y g:i A') }}</div>
 
-<table class="stat-grid">
-    <tr>
-        <td>
-            <div class="stat-label">Monthly Patients</div>
-            <div class="stat-value">{{ $monthlyPatients }}</div>
-            @if($patientsChange !== null)
-                <div class="{{ $patientsChange >= 0 ? 'stat-change-up' : 'stat-change-down' }}">{{ $patientsChange >= 0 ? '+' : '' }}{{ $patientsChange }}% vs last month</div>
-            @endif
-        </td>
-        <td>
-            <div class="stat-label">Monthly Revenue</div>
-            <div class="stat-value">₱{{ number_format($monthlyRevenue, 0) }}</div>
-            @if($revenueChange !== null)
-                <div class="{{ $revenueChange >= 0 ? 'stat-change-up' : 'stat-change-down' }}">{{ $revenueChange >= 0 ? '+' : '' }}{{ $revenueChange }}% vs last month</div>
-            @endif
-        </td>
-        <td>
-            <div class="stat-label">Top Service</div>
-            <div class="stat-value" style="font-size:13px;">{{ $topService->service_type ?? '—' }}</div>
-            <div style="font-size:10px; color:#8a877c;">{{ $topService->total ?? 0 }} sessions</div>
-        </td>
-        <td>
-            <div class="stat-label">Common Diagnosis</div>
-            <div class="stat-value" style="font-size:13px;">{{ $commonDiagnosis->diagnosis ?? '—' }}</div>
-            <div style="font-size:10px; color:#8a877c;">{{ $commonDiagnosis->total ?? 0 }} cases</div>
-        </td>
-    </tr>
+<h2>Summary</h2>
+<table>
+    <tr><th>Measure</th><th class="n">Value</th></tr>
+    <tr><td>Appointments (not cancelled)</td><td class="n">{{ $s['appointments'] }}</td></tr>
+    <tr><td>Completed visits</td><td class="n">{{ $s['completed'] }}</td></tr>
+    <tr><td>No-shows</td><td class="n">{{ $s['no_show'] }}</td></tr>
+    <tr><td>Cancelled</td><td class="n">{{ $s['cancelled'] }}</td></tr>
+    <tr><td>Upcoming</td><td class="n">{{ $s['upcoming'] }}</td></tr>
+    <tr><td>Emergency (ER) visits</td><td class="n">{{ $s['emergencies'] }}</td></tr>
+    <tr><td>{{ $focus ? 'Revenue from this service (paid, before discounts)' : 'Revenue (paid bills)' }}</td><td class="n">{{ $money($s['revenue']) }}</td></tr>
+    <tr><td>Outstanding (unpaid bills)</td><td class="n">{{ $money($s['outstanding']) }}</td></tr>
+    <tr><td>Average per paid visit</td><td class="n">{{ $money($s['average']) }}</td></tr>
+    @if($focus)
+        <tr><td>Times performed (completed)</td><td class="n">{{ $s['performed'] }}</td></tr>
+        <tr><td>Share of all appointments</td><td class="n">{{ $share }}%</td></tr>
+    @else
+        <tr><td>Discounts given</td><td class="n">{{ $money($s['discounts']) }}</td></tr>
+    @endif
 </table>
 
-<div class="section-title">Monthly Appointment Trend (Last 6 Months)</div>
-<table class="data">
-    <tr><th>Month</th><th>Appointments</th></tr>
-    @forelse($monthlyTrend as $m)
-        <tr><td>{{ $m->label }}</td><td>{{ $m->total }}</td></tr>
+<h2>Trend</h2>
+<table>
+    <tr><th>Period</th><th class="n">Appointments</th><th class="n">Completed</th><th class="n">Revenue</th></tr>
+    @foreach($series as $r)
+        <tr><td>{{ $r['long'] }}</td><td class="n">{{ $r['appointments'] }}</td><td class="n">{{ $r['completed'] }}</td><td class="n">{{ $money($r['revenue']) }}</td></tr>
+    @endforeach
+</table>
+
+@unless($focus)
+<h2>Services</h2>
+<table>
+    <tr><th>Service</th><th class="n">Booked</th><th class="n">Completed</th><th class="n">Revenue</th></tr>
+    @foreach($services as $r)
+        <tr><td>{{ $r['name'] }}</td><td class="n">{{ $r['booked'] }}</td><td class="n">{{ $r['completed'] }}</td><td class="n">{{ $money($r['revenue']) }}</td></tr>
+    @endforeach
+</table>
+
+<h2>Revenue by category</h2>
+<table>
+    <tr><th>Category</th><th class="n">Amount</th></tr>
+    @foreach($categories['rows'] as $r)
+        <tr><td>{{ $r['label'] }}</td><td class="n">{{ $money($r['amount']) }}</td></tr>
+    @endforeach
+    <tr><td>Discounts given</td><td class="n">− {{ $money($categories['discount']) }}</td></tr>
+    <tr><td><strong>Revenue</strong></td><td class="n"><strong>{{ $money($categories['subtotal'] - $categories['discount']) }}</strong></td></tr>
+</table>
+
+<h2>How the money came in</h2>
+<table>
+    <tr><th>Method</th><th class="n">Amount</th></tr>
+    @foreach($methods as $r)
+        <tr><td>{{ $r['label'] }}</td><td class="n">{{ $money($r['amount']) }}</td></tr>
+    @endforeach
+</table>
+@endunless
+
+<h2>{{ $focus ? 'Who performed it' : 'Veterinarians & groomers' }}</h2>
+<table>
+    <tr><th>Name</th><th>Role</th><th class="n">Appointments</th><th class="n">Completed</th></tr>
+    @forelse($staff as $r)
+        <tr><td>{{ $r['name'] }}</td><td>{{ $r['role'] }}</td><td class="n">{{ $r['count'] }}</td><td class="n">{{ $r['completed'] }}</td></tr>
     @empty
-        <tr><td colspan="2">No data.</td></tr>
+        <tr><td colspan="4">No assigned staff in this period.</td></tr>
     @endforelse
 </table>
 
-<div class="section-title">Service Breakdown</div>
-<table class="data">
-    <tr><th>Service</th><th>Bookings</th><th>Percentage</th></tr>
-    @forelse($serviceBreakdown as $s)
-        <tr><td>{{ $s->service_type }}</td><td>{{ $s->total }}</td><td>{{ round(($s->total / $serviceTotal) * 100) }}%</td></tr>
-    @empty
-        <tr><td colspan="3">No data.</td></tr>
-    @endforelse
-</table>
+<h2>Forecast: next 3 months{{ $focus ? ' · ' . $service->name : '' }}</h2>
+@if($forecast['count'] === null)
+    <p class="note">Not enough data yet (needs at least 3 months with appointments).</p>
+@else
+    <table>
+        <tr><th>Month</th><th class="n">Expected appointments</th><th class="n">Expected revenue</th></tr>
+        @foreach($forecast['predict'] as $r)
+            <tr><td>{{ $r['label'] }}</td><td class="n">{{ $r['appointments'] }}</td><td class="n">{{ $money($r['revenue']) }}</td></tr>
+        @endforeach
+    </table>
+    <p class="note">Straight-line trend over the last 12 full months. R² = {{ number_format($forecast['count']['r2'], 2) }}. An estimate, not a promise.</p>
+@endif
 
-<div class="section-title">Top Diagnoses</div>
-<table class="data">
-    <tr><th>Diagnosis</th><th>Cases</th></tr>
-    @forelse($topDiagnoses as $d)
-        <tr><td>{{ $d->diagnosis }}</td><td>{{ $d->total }}</td></tr>
-    @empty
-        <tr><td colspan="2">No data.</td></tr>
-    @endforelse
-</table>
-
-<div class="section-title">Patients by Species</div>
-<table class="data">
-    <tr><th>Species</th><th>Count</th><th>Percentage</th></tr>
-    @forelse($speciesBreakdown as $s)
-        <tr><td>{{ $s->species ?: 'Unknown' }}</td><td>{{ $s->total }}</td><td>{{ round(($s->total / $speciesTotal) * 100) }}%</td></tr>
-    @empty
-        <tr><td colspan="3">No data.</td></tr>
-    @endforelse
-</table>
-
-<div class="section-title">Most Dispensed Items</div>
-<table class="data">
-    <tr><th>Item</th><th>Category</th><th>Quantity Dispensed</th></tr>
-    @forelse($topDispensed as $log)
-        <tr><td>{{ $log->inventory->item_name ?? 'Deleted item' }}</td><td>{{ $log->inventory->category ?? '—' }}</td><td>{{ $log->total }}</td></tr>
-    @empty
-        <tr><td colspan="3">No stock taken this month.</td></tr>
-    @endforelse
-</table>
-
-<div class="footer">
-    Generated by Furrhouse Veterinary Clinic Management System — MNTSDEV Project — {{ now()->format('F j, Y g:i A') }}
-</div>
-
+<p class="note" style="margin-top:14px;">Counted by visit date. Revenue counts paid bills only, after discounts (before discounts in one-service mode). Draft and voided bills are never counted.</p>
 </body>
 </html>

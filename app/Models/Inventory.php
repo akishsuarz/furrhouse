@@ -10,25 +10,40 @@ class Inventory extends Model
 
     protected $fillable = [
         'item_name', 'category', 'quantity', 'unit', 'reorder_level', 'expiry_date',
+        'unit_price', 'low_stock_alerted_at',
     ];
 
     protected function casts(): array
     {
-        return ['expiry_date' => 'date'];
+        return [
+            'quantity' => 'integer',
+            'reorder_level' => 'integer',
+            'expiry_date' => 'date',
+            'unit_price' => 'decimal:2',
+            'low_stock_alerted_at' => 'datetime',
+        ];
     }
 
-    public function isLowStock(): bool
+    public function logs() { return $this->hasMany(InventoryLog::class); }
+
+    // At or below the minimum stock.
+    public function scopeLowStock($query)
     {
-        return $this->quantity <= $this->reorder_level;
+        return $query->whereColumn('quantity', '<=', 'reorder_level');
     }
 
-    // Four-tier status matching the mockup: Out of Stock, Critical, Low, OK.
+    // ok | low | critical | out_of_stock
     public function getStatusAttribute(): string
     {
-        if ($this->quantity <= 0) return 'out_of_stock';
-        if ($this->quantity <= $this->reorder_level * 0.3) return 'critical';
-        if ($this->quantity <= $this->reorder_level) return 'low';
-        return 'ok';
+        if ($this->quantity <= 0) {
+            return 'out_of_stock';
+        }
+
+        if ($this->quantity <= $this->reorder_level / 2) {
+            return 'critical';
+        }
+
+        return $this->quantity <= $this->reorder_level ? 'low' : 'ok';
     }
 
     public function getStatusLabelAttribute(): string
@@ -36,8 +51,8 @@ class Inventory extends Model
         return match ($this->status) {
             'out_of_stock' => 'Out of Stock',
             'critical' => 'Critical',
-            'low' => 'Low',
-            default => 'OK',
+            'low' => 'Low Stock',
+            default => 'Well Stocked',
         };
     }
 }

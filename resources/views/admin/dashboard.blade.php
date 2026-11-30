@@ -8,8 +8,8 @@
     </div>
     <div class="admin-topbar-icons">
         <input type="search" placeholder="Search...">
-        <div class="admin-bell">🔔</div>
-        <div class="avatar-circle" style="background:var(--leaf);">👤</div>
+        <div class="admin-bell"></div>
+        <div class="avatar-circle" style="background:var(--leaf);"></div>
     </div>
 </div>
 
@@ -44,7 +44,7 @@
 <div class="portal-grid">
     <div class="panel">
         <div class="panel-head">
-            <h2>📅 Today's Appointments</h2>
+            <h2>Today's Appointments</h2>
             <a href="#">View all →</a>
         </div>
         <table class="admin-table">
@@ -65,7 +65,7 @@
 
     <div class="panel">
         <div class="panel-head">
-            <h2>🧾 Recent Billings</h2>
+            <h2>Recent Billings</h2>
             <a href="#">View all →</a>
         </div>
         <table class="admin-table">

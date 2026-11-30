@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    // AI pre-consultation chat (Google Gemini API, free tier)
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL', 'gemini-3.8-flash'),
+        'timeout' => env('GEMINI_TIMEOUT', 20),
+        // "low" = fastest answers. Leave GEMINI_THINKING empty in .env to turn it off.
+        'thinking' => env('GEMINI_THINKING', 'low'),
+    ],
+
 ];

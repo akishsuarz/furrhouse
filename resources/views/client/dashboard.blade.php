@@ -35,7 +35,7 @@
 
             @forelse($pets as $pet)
             <a href="{{ route('client.my_pets') }}" class="pet-card">
-                <div class="pet-avatar">🐕</div>
+                <div class="pet-avatar"></div>
                 <div>
                     <div class="pet-name">{{ strtoupper($pet->pet_name) }}</div>
                     <div class="pet-meta">{{ $pet->breed ?: $pet->species }} · {{ $pet->sex }}</div>
@@ -52,7 +52,7 @@
 
         <div class="panel">
             <div class="panel-head">
-                <h2>📅 Upcoming Appointment</h2>
+                <h2>Upcoming Appointment</h2>
                 <a href="{{ route('client.book') }}">View all ›</a>
             </div>
 
@@ -66,8 +66,8 @@
                 </div>
                 <div class="appt-info">
                     <div class="title">{{ $nextAppointment->service_type }} - {{ $nextAppointment->pet->pet_name }}</div>
-                    <div class="sub">🕒 {{ \Carbon\Carbon::parse($nextAppointment->appointment_time)->format('g:i A') }}
-                        @if($nextAppointment->vet) · 👤 Dr. {{ explode(' ', $nextAppointment->vet->full_name)[1] ?? $nextAppointment->vet->full_name }} @endif
+                    <div class="sub"> {{ \Carbon\Carbon::parse($nextAppointment->appointment_time)->format('g:i A') }}
+                        @if($nextAppointment->vet) · Dr. {{ explode(' ', $nextAppointment->vet->full_name)[1] ?? $nextAppointment->vet->full_name }} @endif
                     </div>
                 </div>
             </div>
@@ -82,20 +82,20 @@
             <div class="panel-head"><h2>Quick Action</h2></div>
 
             <a href="{{ route('client.book') }}" class="quick-action primary">
-                <span class="ic">📅</span>
+                <span class="ic"></span>
                 <span>BOOK APPOINTMENT<span class="sub">Schedule a clinic visit</span></span>
             </a>
             <a href="{{ route('client.pre_consult') }}" class="quick-action outline">
-                <span class="ic">💬</span>
+                <span class="ic"></span>
                 <span>AI PRE-CONSULTATION<span class="sub">Check pet symptoms</span></span>
             </a>
             <a href="{{ route('client.my_pets') }}" class="quick-action outline">
-                <span class="ic">▤</span>
+                <span class="ic"></span>
                 <span>LOST PET QR<span class="sub">View or download</span></span>
             </a>
             @if($unpaidTotal > 0)
             <a href="#" class="quick-action warn">
-                <span class="ic">💳</span>
+                <span class="ic"></span>
                 <span>PAY PENDING BILL<span class="sub">₱{{ number_format($unpaidTotal, 2) }} due</span></span>
             </a>
             @endif

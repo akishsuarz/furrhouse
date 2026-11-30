@@ -6,10 +6,6 @@
             <img src="{{ asset('images/furrhouse-logo.jpeg') }}" alt="Furrhouse">
             Furrhouse Veterinary Clinic
         </div>
-        <div class="landing-nav-links">
-            <a href="{{ route('login') }}" class="nav-login">Log in</a>
-            <a href="{{ route('register') }}" class="nav-register">Register</a>
-        </div>
     </nav>
 
     <div class="landing-hero">
@@ -24,17 +20,17 @@
 
     <div class="landing-strip">
         <div class="landing-strip-item">
-            <div class="emoji">📅</div>
+            <div class="emoji"></div>
             <h3>Book appointments</h3>
             <p>Schedule visits online, anytime.</p>
         </div>
         <div class="landing-strip-item">
-            <div class="emoji">🩺</div>
+            <div class="emoji"></div>
             <h3>Track records</h3>
             <p>See your pet's history and prescriptions.</p>
         </div>
         <div class="landing-strip-item">
-            <div class="emoji">🐾</div>
+            <div class="emoji"></div>
             <h3>QR pet tag</h3>
             <p>Help a lost pet find its way home.</p>
         </div>

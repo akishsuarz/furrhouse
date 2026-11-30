@@ -23,7 +23,9 @@ class ClientAccountController extends Controller
         abort_unless($pet->is_guest, 404);
 
         $data = $request->validate([
-            'full_name' => ['required', 'string', 'max:100'],
+            'last_name' => ['required', 'string', 'max:50'],
+            'first_name' => ['required', 'string', 'max:50'],
+            'middle_name' => ['nullable', 'string', 'max:50'],
             'email' => ['required', 'email', 'unique:users,email'],
             'contact_number' => ['nullable', 'string'],
         ]);
@@ -32,7 +34,9 @@ class ClientAccountController extends Controller
 
         DB::transaction(function () use ($data, $pet, $tempPassword) {
             $user = User::create([
-                'full_name' => $data['full_name'],
+                'last_name' => $data['last_name'],
+                'first_name' => $data['first_name'],
+                'middle_name' => $data['middle_name'] ?? null,
                 'email' => $data['email'],
                 'password' => Hash::make($tempPassword),
                 'role' => 'client',
@@ -41,19 +45,32 @@ class ClientAccountController extends Controller
                 'email_verified_at' => now(),
             ]);
 
-            // Every pet this guest previously brought in gets attached to
-            // the new account, not just the one currently being checked in.
+            // Every pet registered under this walk-in owner gets attached to
+            // the new account, not just the one that was clicked.
             Pet::where('is_guest', true)
-                ->where('guest_owner_name', $pet->guest_owner_name)
+                ->where('guest_owner_last_name', $pet->guest_owner_last_name)
+                ->where('guest_owner_first_name', $pet->guest_owner_first_name)
+                ->when(
+                    $pet->guest_owner_middle_name,
+                    fn ($q, $mn) => $q->where('guest_owner_middle_name', $mn),
+                    fn ($q) => $q->whereNull('guest_owner_middle_name')
+                )
+                ->when(
+                    $pet->guest_owner_contact,
+                    fn ($q, $c) => $q->where('guest_owner_contact', $c),
+                    fn ($q) => $q->whereNull('guest_owner_contact')
+                )
                 ->update([
                     'owner_id' => $user->id,
                     'is_guest' => false,
-                    'guest_owner_name' => null,
+                    'guest_owner_last_name' => null,
+                    'guest_owner_first_name' => null,
+                    'guest_owner_middle_name' => null,
                     'guest_owner_contact' => null,
                 ]);
         });
 
         return redirect()->route('frontdesk.checkin')
-            ->with('success', "Account created for {$data['full_name']}. Login email: {$data['email']}, temporary password: {$tempPassword}");
+            ->with('success', "Account created for {$data['first_name']} {$data['last_name']}. Login email: {$data['email']}, temporary password: {$tempPassword}");
     }
 }

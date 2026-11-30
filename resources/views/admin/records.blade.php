@@ -1,89 +1,64 @@
 @extends('layouts.admin-portal')
 @section('content')
 
+<style>
+    .result-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 14px; border:1.5px solid var(--line); border-radius:10px; margin-bottom:8px; text-decoration:none; color:inherit; background:#fff; }
+    .result-row:hover { border-color:var(--leaf); background:#F6FAEF; }
+    .result-row .sub { font-size:0.78rem; color:#8a877c; }
+    .result-row .arrow { color:var(--leaf-dark); font-size:1.2rem; }
+    .tag { border-radius:999px; padding:1px 9px; font-size:0.68rem; font-weight:700; background:#F3ECE1; color:#8A6D3B; margin-left:6px; }
+</style>
+
 <div class="admin-topbar">
     <div>
         <h1 style="font-family:'Fredoka',sans-serif; font-size:1.4rem; margin:0; color:var(--leaf-dark);">Records</h1>
-        <p style="margin:2px 0 0; color:#6b675e; font-size:0.85rem;">Complete history across every registered pet and owner</p>
+        <p style="margin:2px 0 0; color:#6b675e; font-size:0.85rem;">Find a pet or owner, then click to open the full record</p>
     </div>
 </div>
 
 <div class="panel">
     <form method="GET" action="{{ route('admin.records') }}" style="display:flex; gap:10px;">
-        <input type="search" name="search" value="{{ $search }}" placeholder="Search by pet name or owner name..."
+        <input type="search" name="search" value="{{ $search }}" autocomplete="off" placeholder="Type the first letters of a pet or owner name, e.g. bro"
                style="flex:1; padding:10px 16px; border:1.5px solid var(--line); border-radius:999px; font-size:0.9rem;">
         <button type="submit" class="confirm-btn" style="width:auto; padding:10px 24px;">Search</button>
-        @if($search)
+        @if($search !== '')
             <a href="{{ route('admin.records') }}" class="pill-btn" style="display:flex; align-items:center;">Clear</a>
         @endif
     </form>
 </div>
 
-@forelse($pets as $pet)
 <div class="panel">
     <div class="panel-head">
-        <h2>
-            @if($pet->photo_url)
-                <img src="{{ $pet->photo_url }}" style="width:26px; height:26px; border-radius:50%; object-fit:cover; vertical-align:middle; margin-right:6px;">
-            @else
-                🐾
-            @endif
-            {{ $pet->pet_name }} <span style="font-weight:400; color:#8a877c; font-size:0.85rem;">— {{ $pet->owner->full_name ?? 'No owner' }}</span>
-        </h2>
-        <span class="role-pill {{ $pet->rfid_serial ? '' : 'inactive' }}">{{ $pet->rfid_serial ? 'RFID Linked' : 'No RFID' }}</span>
+        <h2>{{ $search !== '' ? 'Results' : 'All pets' }} ({{ $pets->total() }})</h2>
     </div>
 
-    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px 18px; font-size:0.85rem; margin-bottom:14px; padding-bottom:14px; border-bottom:1px solid var(--line);">
-        <div><strong>Species:</strong> {{ $pet->species }}</div>
-        <div><strong>Breed:</strong> {{ $pet->breed ?: '—' }}</div>
-        <div><strong>Sex:</strong> {{ $pet->sex ?: '—' }}</div>
-        <div><strong>Weight:</strong> {{ $pet->weight ? $pet->weight.' kg' : '—' }}</div>
-        <div style="grid-column:1/5;"><strong>Owner contact:</strong> {{ $pet->owner->contact_number ?? '—' }} · {{ $pet->owner->email ?? '' }}</div>
-        @if($pet->past_diseases)
-        <div style="grid-column:1/5;"><strong>Past diseases / notes:</strong> {{ $pet->past_diseases }}</div>
-        @endif
-    </div>
-
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
-        <div>
-            <h3 style="font-size:0.85rem; color:var(--leaf-dark); margin-bottom:8px;">🩺 Medical Records</h3>
-            @forelse($pet->medicalRecords as $r)
-            <div style="border-bottom:1px solid var(--line); padding:8px 0; font-size:0.82rem;">
-                <strong>{{ \Carbon\Carbon::parse($r->record_date)->format('M d, Y') }}</strong>
-                — Dr. {{ $r->vet->full_name ?? 'Unknown' }}
-                <div><strong>Diagnosis:</strong> {{ $r->diagnosis ?: '—' }}</div>
-                <div><strong>Treatment:</strong> {{ $r->treatment ?: '—' }}</div>
-                @if($r->prescription)<div><strong>Prescription:</strong> {{ $r->prescription }}</div>@endif
-                @if($r->vaccination)<div><strong>Vaccination:</strong> {{ $r->vaccination }}</div>@endif
+    @forelse($pets as $pet)
+        <a class="result-row" href="{{ route('admin.records.show', ['pet' => $pet, 'search' => $search]) }}">
+            <div>
+                <strong>{{ $pet->pet_name }}</strong>
+                @if($pet->is_guest)<span class="tag">Walk-in</span>@endif
+                <div class="sub">
+                    {{ $pet->species }}{{ $pet->breed ? ' · ' . $pet->breed : '' }}
+                    · Owner: {{ $pet->owner_formal_name }}
+                    · {{ $pet->medical_records_count }} {{ $pet->medical_records_count === 1 ? 'record' : 'records' }}
+                </div>
             </div>
-            @empty
-            <p style="font-size:0.82rem; color:#8a877c;">No medical records yet.</p>
-            @endforelse
+            <span class="arrow">›</span>
+        </a>
+    @empty
+        <p style="color:#8a877c; font-size:0.9rem;">
+            {{ $search !== '' ? 'No pet or owner names start with “' . $search . '”.' : 'No pets registered yet.' }}
+        </p>
+    @endforelse
 
-            @if($pet->vaccinations->isNotEmpty())
-            <h3 style="font-size:0.85rem; color:var(--leaf-dark); margin:14px 0 8px;">💉 Vaccinations</h3>
-            @foreach($pet->vaccinations as $v)
-            <div style="font-size:0.82rem; padding:4px 0;">{{ $v->vaccine_name }} — given {{ $v->date_given->format('M d, Y') }}{{ $v->due_date ? ', next due '.$v->due_date->format('M d, Y') : '' }}</div>
-            @endforeach
-            @endif
-        </div>
-
-        <div>
-            <h3 style="font-size:0.85rem; color:var(--leaf-dark); margin-bottom:8px;">📅 Appointment History</h3>
-            @forelse($pet->appointments as $a)
-            <div style="border-bottom:1px solid var(--line); padding:8px 0; font-size:0.82rem;">
-                <strong>{{ \Carbon\Carbon::parse($a->appointment_date)->format('M d, Y') }}</strong> — {{ $a->service_type }}
-                <span class="status-pill {{ str_replace('_','-',$a->status) }}" style="margin-left:6px;">{{ ucfirst(str_replace('_',' ',$a->status)) }}</span>
-                @if($a->vet)<div style="color:#6b675e;">Dr. {{ $a->vet->full_name }}</div>@endif
-                @if($a->notes)<div style="color:#6b675e;">Note: {{ $a->notes }}</div>@endif
-            </div>
-            @empty
-            <p style="font-size:0.82rem; color:#8a877c;">No appointments on record.</p>
-            @endforelse
+    @if($pets->hasPages())
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; font-size:0.82rem;">
+        <span style="color:#6b675e;">Page {{ $pets->currentPage() }} of {{ $pets->lastPage() }}</span>
+        <div style="display:flex; gap:8px;">
+            @if($pets->previousPageUrl())<a href="{{ $pets->previousPageUrl() }}" class="pill-btn">← Previous</a>@endif
+            @if($pets->nextPageUrl())<a href="{{ $pets->nextPageUrl() }}" class="pill-btn">Next →</a>@endif
         </div>
     </div>
+    @endif
 </div>
-@empty
-<div class="panel"><p style="color:#8a877c;">No pets match "{{ $search }}".</p></div>
-@endforelse
 @endsection

@@ -12,7 +12,7 @@
             @if(session('sent'))
                 {{-- Step 2: check your email --}}
                 <div style="text-align:center;">
-                    <div style="width:56px; height:56px; border-radius:50%; background:var(--leaf-pale); display:flex; align-items:center; justify-content:center; margin:0 auto 14px; font-size:1.6rem;">✉️</div>
+                    <div style="width:56px; height:56px; border-radius:50%; background:var(--leaf-pale); display:flex; align-items:center; justify-content:center; margin:0 auto 14px; font-size:1.6rem;"></div>
                     <p style="font-size:0.72rem; font-weight:700; color:var(--leaf-dark); letter-spacing:0.5px;">STEP 2 OF 3</p>
                     <h1 style="margin-bottom:6px;">Check your email</h1>
                     <p style="font-size:0.88rem; color:#6b675e; margin-bottom:20px;">
@@ -22,13 +22,13 @@
                 </div>
 
                 <div style="background:var(--leaf-pale); border-radius:8px; padding:12px 14px; font-size:0.85rem; margin-bottom:12px;">
-                    ⏱ The link expires in 15 minutes.
+                    The link expires in 15 minutes.
                 </div>
 
                 <form method="POST" action="{{ route('password.email') }}">
                     @csrf
                     <input type="hidden" name="email" value="{{ session('email') }}">
-                    <button type="submit" class="auth-btn-secondary" style="width:100%;">✉️ Resend Email</button>
+                    <button type="submit" class="auth-btn-secondary" style="width:100%;">Resend Email</button>
                 </form>
 
                 <p class="auth-footnote">

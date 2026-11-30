@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSplitName;
 use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -9,10 +10,10 @@ use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
-    use Notifiable, MustVerifyEmailTrait;
+    use Notifiable, MustVerifyEmailTrait, HasSplitName;
 
     protected $fillable = [
-        'full_name', 'username', 'email', 'password', 'role',
+        'last_name', 'first_name', 'middle_name', 'username', 'email', 'password', 'role',
         'is_active', 'contact_number', 'address',
     ];
 

@@ -68,21 +68,25 @@ class AuthController extends Controller
         $skipPet = $request->boolean('skip_pet');
 
         $rules = [
-            'full_name' => ['required', 'string', 'max:100'],
+            'last_name' => ['required', 'string', 'max:50'],
+            'first_name' => ['required', 'string', 'max:50'],
+            'middle_name' => ['nullable', 'string', 'max:50'],
             'email' => ['required', 'email', 'unique:users,email'],
             'password' => ['required', 'string', 'min:6', 'confirmed'],
             'contact_number' => ['nullable', 'string'],
             'address' => ['nullable', 'string'],
         ];
 
-        // Pet fields are only required if the client didn't skip this step.
-        if (!$skipPet) {
-            $rules['pet_name'] = ['required', 'string'];
-        } else {
-            $rules['pet_name'] = ['nullable', 'string'];
-        }
-        $rules['species_select'] = ['nullable', 'string'];
-        $rules['species_other'] = ['nullable', 'string', 'max:50'];
+        // Pet name, species and size are required unless the client skipped this step.
+        $petRequired = $skipPet ? 'nullable' : 'required';
+        $rules['pet_name'] = [$petRequired, 'string'];
+        $rules['species_select'] = [$petRequired, 'string'];
+        $rules['pet_size'] = [$petRequired, 'in:small,medium,large,extra_large'];
+        $rules['species_other'] = [
+            (!$skipPet && $request->input('species_select') === 'Other') ? 'required' : 'nullable',
+            'string',
+            'max:50',
+        ];
         $rules['breed'] = ['nullable', 'string'];
         $rules['color'] = ['nullable', 'string', 'max:50'];
         $rules['sex'] = ['nullable', 'in:Male,Female'];
@@ -90,11 +94,18 @@ class AuthController extends Controller
         $rules['weight'] = ['nullable', 'numeric', 'min:0'];
         $rules['photo'] = ['nullable', 'image', 'max:4096'];
 
-        $data = $request->validate($rules);
+        $data = $request->validate($rules, [
+            'pet_name.required' => 'Please enter your pet\'s name, or tap "Skip for now".',
+            'species_select.required' => 'Please choose your pet\'s species.',
+            'pet_size.required' => 'Please choose your pet\'s size.',
+            'species_other.required' => 'Please specify your pet\'s species.',
+        ]);
 
         $user = DB::transaction(function () use ($data, $skipPet, $request) {
             $user = User::create([
-                'full_name' => $data['full_name'],
+                'last_name' => $data['last_name'],
+                'first_name' => $data['first_name'],
+                'middle_name' => $data['middle_name'] ?? null,
                 'email' => $data['email'],
                 'password' => Hash::make($data['password']),
                 'role' => 'client',
@@ -104,7 +115,7 @@ class AuthController extends Controller
 
             // Only create a pet if the client actually filled in a name
             // and didn't tap "Skip for now" — they can add one later
-            // from the My Pets page.
+            // from the My Pet Records page.
             if (!$skipPet && !empty($data['pet_name'])) {
                 $species = ($data['species_select'] ?? '') === 'Other'
                     ? ($data['species_other'] ?? 'Other')
@@ -125,6 +136,7 @@ class AuthController extends Controller
                     'sex' => $data['sex'] ?? null,
                     'birthdate' => $data['birthdate'] ?? null,
                     'weight' => $data['weight'] ?? null,
+                    'size' => $data['pet_size'] ?? null,
                 ]);
             }
 

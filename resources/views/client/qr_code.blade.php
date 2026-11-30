@@ -9,7 +9,7 @@
 @if($petsWithoutRfid->isNotEmpty())
 <div class="panel" style="background:#F3ECE1; border-color:#C9A96A; margin-bottom:16px;">
     <p style="font-size:0.85rem; color:#8A6D3B; margin:0;">
-        🔒 <strong>{{ $petsWithoutRfid->pluck('pet_name')->implode(', ') }}</strong>
+         <strong>{{ $petsWithoutRfid->pluck('pet_name')->implode(', ') }}</strong>
         {{ $petsWithoutRfid->count() > 1 ? "don't" : "doesn't" }} have an RFID tag linked yet — QR codes are only generated once a tag is linked at the clinic during a visit.
     </p>
 </div>
@@ -38,7 +38,7 @@
                     @if($pet->photo_url)
                         <img src="{{ $pet->photo_url }}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
                     @else
-                        🐾
+                        
                     @endif
                 </div>
                 <div>
@@ -54,8 +54,8 @@
             <div id="qrDisplay" style="padding:12px; background:white; display:inline-block; border:1px solid var(--line); border-radius:10px;"></div>
             <p style="font-size:0.8rem; color:#6b675e; margin-top:10px;">Scan with any phone camera.<br>No app needed. No login required.</p>
             <div style="display:flex; gap:8px; justify-content:center; margin-top:12px;">
-                <button class="pill-btn" onclick="downloadQr()">⬇ Download</button>
-                <button class="pill-btn" onclick="printQr()">🖨 Print</button>
+                <button class="pill-btn" onclick="downloadQr()">Download</button>
+                <button class="pill-btn" onclick="printQr()">Print</button>
             </div>
         </div>
     </div>
@@ -70,7 +70,7 @@
                 <div style="background:#FBE7E2; color:var(--danger); border:1px solid #F2C6BD; border-radius:6px; padding:5px; font-size:0.72rem; font-weight:700; margin-bottom:10px;">
                     ⚠ LOST PET - Please Help!
                 </div>
-                <div id="previewPhoto" style="width:70px; height:70px; border-radius:50%; background:var(--leaf-pale); margin:0 auto 8px; display:flex; align-items:center; justify-content:center; font-size:1.6rem; overflow:hidden;">🐾</div>
+                <div id="previewPhoto" style="width:70px; height:70px; border-radius:50%; background:var(--leaf-pale); margin:0 auto 8px; display:flex; align-items:center; justify-content:center; font-size:1.6rem; overflow:hidden;"></div>
                 <div id="previewName" style="font-weight:700; font-size:1rem;">—</div>
                 <div id="previewSub" style="font-size:0.78rem; color:#6b675e; margin-bottom:10px;">—</div>
 
@@ -86,7 +86,7 @@
                     <span id="previewOwner">—</span><br>
                     <span id="previewPhone">—</span>
                 </div>
-                <div style="background:var(--leaf); color:white; border-radius:999px; padding:7px; font-size:0.78rem; font-weight:700;">📞 CALL OWNER NOW</div>
+                <div style="background:var(--leaf); color:white; border-radius:999px; padding:7px; font-size:0.78rem; font-weight:700;">CALL OWNER NOW</div>
                 <p style="font-size:0.62rem; color:#a09c8f; margin-top:8px;">Powered by Furrhouse VCMS — medical records are private and not shown here.</p>
             </div>
         </div>
@@ -95,7 +95,7 @@
     {{-- Info panels --}}
     <div>
         <div class="panel">
-            <div class="panel-head"><h2>❗ How it works</h2></div>
+            <div class="panel-head"><h2>How it works</h2></div>
             <ol style="font-size:0.84rem; padding-left:18px; margin:0;">
                 <li style="margin-bottom:10px;"><strong>Print or attach QR</strong><br>Print the QR and attach it to your pet's collar or tag.</li>
                 <li style="margin-bottom:10px;"><strong>Someone scans your QR</strong><br>Anyone with a smartphone can scan — no app or login needed.</li>
@@ -145,7 +145,7 @@ function renderPet(pet) {
     document.getElementById('qrDisplay').innerHTML = '';
     currentQr = new QRCode(document.getElementById('qrDisplay'), { text: pet.url, width: 190, height: 190 });
 
-    document.getElementById('previewPhoto').innerHTML = pet.photo ? `<img src="${pet.photo}" style="width:100%;height:100%;object-fit:cover;">` : '🐾';
+    document.getElementById('previewPhoto').innerHTML = pet.photo ? `<img src="${pet.photo}" style="width:100%;height:100%;object-fit:cover;">` : '';
     document.getElementById('previewName').textContent = pet.name.toUpperCase();
     document.getElementById('previewSub').textContent = `${pet.breed || pet.species} - ${pet.sex || ''} - ${pet.color || ''}`;
     document.getElementById('previewBreed').textContent = pet.breed || pet.species || '—';

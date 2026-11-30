@@ -37,7 +37,7 @@
             <div class="auth-divider">or</div>
 
             <a href="{{ route('register') }}" class="auth-btn-secondary">
-                🐾 Register as Pet Owner
+                Register as Pet Owner
             </a>
 
             <p class="auth-footnote">

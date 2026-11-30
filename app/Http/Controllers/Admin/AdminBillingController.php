@@ -9,7 +9,7 @@ class AdminBillingController extends Controller
 {
     public function index()
     {
-        $bills = Billing::with(['appointment.pet'])
+        $bills = Billing::with(['appointment.pet', 'billingItems'])
             ->orderByDesc('created_at')
             ->get();
 
@@ -17,7 +17,8 @@ class AdminBillingController extends Controller
             'bills' => $bills,
             'totalRevenue' => $bills->where('payment_status', 'paid')->sum(fn ($b) => $b->total_amount),
             'unpaidTotal' => $bills->where('payment_status', 'unpaid')->sum(fn ($b) => $b->total_amount),
-            'totalMedicineFees' => $bills->sum('medicine_fee'),
+            'totalReceipts' => $bills->count(),
         ]);
     }
 }
+

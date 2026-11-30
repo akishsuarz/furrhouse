@@ -12,7 +12,7 @@
             @if($photo_url)
                 <img src="{{ $photo_url }}" style="width:100%; height:100%; object-fit:cover;">
             @else
-                🐾
+                
             @endif
         </div>
 
@@ -39,7 +39,7 @@
 
         @if($owner_contact)
         <a href="tel:{{ $owner_contact }}" style="display:block; background:var(--leaf); color:white; padding:12px; border-radius:999px; text-decoration:none; font-weight:700; font-size:0.92rem;">
-            📞 Call Owner Now
+             Call Owner Now
         </a>
         @endif
 
