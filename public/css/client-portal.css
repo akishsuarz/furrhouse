@@ -453,3 +453,17 @@ textarea.notes-box {
     .stat-row { grid-template-columns: repeat(2, 1fr); }
     .portal-grid, .booking-grid { grid-template-columns: 1fr; }
 }
+
+
+/* ---------- Previous / Next buttons (shared by every portal) ---------- */
+.pager { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 0.82rem; flex-wrap: wrap; gap: 8px; }
+.pager-info { color: #6b675e; }
+.pager-btns { display: flex; gap: 8px; align-items: center; }
+.pager-btn {
+    display: inline-flex; align-items: center; justify-content: center; text-align: center;
+    min-width: 112px; padding: 9px 20px; box-sizing: border-box;
+    border-radius: 999px; background: var(--leaf-pale); color: var(--leaf-dark);
+    font-size: 0.88rem; font-weight: 700; text-decoration: none; line-height: 1.2; white-space: nowrap;
+}
+a.pager-btn:hover { background: var(--leaf); color: #fff; }
+.pager-btn.disabled { opacity: 0.45; cursor: default; }

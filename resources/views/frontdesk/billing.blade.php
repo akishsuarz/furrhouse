@@ -145,14 +145,6 @@
         @endforelse
     </table>
 
-    @if($bills->hasPages())
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; font-size:0.82rem;">
-        <span style="color:#6b675e;">Page {{ $bills->currentPage() }} of {{ $bills->lastPage() }}</span>
-        <div style="display:flex; gap:8px;">
-            @if($bills->previousPageUrl())<a href="{{ $bills->previousPageUrl() }}" class="pill-btn">← Previous</a>@endif
-            @if($bills->nextPageUrl())<a href="{{ $bills->nextPageUrl() }}" class="pill-btn">Next →</a>@endif
-        </div>
-    </div>
-    @endif
+    @include('partials.pager', ['paginator' => $bills])
 </div>
 @endsection

@@ -98,14 +98,8 @@
         @endforelse
     </table>
 
-    @if($history && $history->hasPages())
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; font-size:0.82rem;">
-        <span style="color:#6b675e;">Page {{ $history->currentPage() }} of {{ $history->lastPage() }}</span>
-        <div style="display:flex; gap:8px;">
-            @if($history->previousPageUrl())<a href="{{ $history->previousPageUrl() }}" class="pill-btn">← Newer</a>@endif
-            @if($history->nextPageUrl())<a href="{{ $history->nextPageUrl() }}" class="pill-btn">Older →</a>@endif
-        </div>
-    </div>
+    @if($history)
+        @include('partials.pager', ['paginator' => $history, 'prev' => 'Newer', 'next' => 'Older'])
     @endif
 </div>
 @endif

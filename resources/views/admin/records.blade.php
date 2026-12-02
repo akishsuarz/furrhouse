@@ -51,14 +51,6 @@
         </p>
     @endforelse
 
-    @if($pets->hasPages())
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; font-size:0.82rem;">
-        <span style="color:#6b675e;">Page {{ $pets->currentPage() }} of {{ $pets->lastPage() }}</span>
-        <div style="display:flex; gap:8px;">
-            @if($pets->previousPageUrl())<a href="{{ $pets->previousPageUrl() }}" class="pill-btn">← Previous</a>@endif
-            @if($pets->nextPageUrl())<a href="{{ $pets->nextPageUrl() }}" class="pill-btn">Next →</a>@endif
-        </div>
-    </div>
-    @endif
+    @include('partials.pager', ['paginator' => $pets])
 </div>
 @endsection

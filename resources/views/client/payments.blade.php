@@ -107,14 +107,6 @@
         <p style="color:#8a877c; font-size:0.9rem; margin:0;">Nothing here yet. Your bills and receipts will appear after your visits.</p>
     @endforelse
 
-    @if($bills->hasPages())
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; font-size:0.82rem;">
-        <span style="color:#6b675e;">Page {{ $bills->currentPage() }} of {{ $bills->lastPage() }}</span>
-        <div style="display:flex; gap:8px;">
-            @if($bills->previousPageUrl())<a href="{{ $bills->previousPageUrl() }}" class="pill-btn">← Newer</a>@endif
-            @if($bills->nextPageUrl())<a href="{{ $bills->nextPageUrl() }}" class="pill-btn">Older →</a>@endif
-        </div>
-    </div>
-    @endif
+    @include('partials.pager', ['paginator' => $bills, 'prev' => 'Newer', 'next' => 'Older'])
 </div>
 @endsection

@@ -95,14 +95,6 @@
         <p style="color:#8a877c; font-size:0.9rem; margin:0;">{{ $empty[$tab] }}</p>
     @endforelse
 
-    @if($notifications->hasPages())
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; font-size:0.82rem;">
-        <span style="color:#6b675e;">Page {{ $notifications->currentPage() }} of {{ $notifications->lastPage() }}</span>
-        <div style="display:flex; gap:8px;">
-            @if($notifications->previousPageUrl())<a href="{{ $notifications->previousPageUrl() }}" class="pill-btn">← Newer</a>@endif
-            @if($notifications->nextPageUrl())<a href="{{ $notifications->nextPageUrl() }}" class="pill-btn">Older →</a>@endif
-        </div>
-    </div>
-    @endif
+    @include('partials.pager', ['paginator' => $notifications, 'prev' => 'Newer', 'next' => 'Older'])
 </div>
 @endsection
