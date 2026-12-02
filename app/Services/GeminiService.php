@@ -156,8 +156,12 @@ class GeminiService
             $config['thinkingConfig'] = ['thinkingLevel' => $level];
         }
 
+        // Some hosts (Hostinger) cannot reach Google over IPv6 and the request just hangs, so use IPv4 only.
+        $options = defined('CURLOPT_IPRESOLVE') ? ['curl' => [CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4]] : [];
+
         try {
-            $response = Http::withHeaders(['x-goog-api-key' => config('services.gemini.key')])
+            $response = Http::withOptions($options)
+                ->withHeaders(['x-goog-api-key' => config('services.gemini.key')])
                 ->acceptJson()
                 ->timeout((int) config('services.gemini.timeout', 20))
                 // One retry, only for timeouts and Google-side (5xx) errors.
