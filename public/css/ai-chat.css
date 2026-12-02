@@ -6,10 +6,13 @@
     background: white;
     border: 1.5px solid var(--leaf);
     border-radius: 12px;
-    max-width: 620px;
+    width: 100%;
+    max-width: none;
     display: flex;
     flex-direction: column;
-    height: 640px;
+    height: calc(100vh - 230px);
+    min-height: 520px;
+    max-height: 900px;
     overflow: hidden;
 }
 
@@ -51,7 +54,7 @@
     background: #FAF9F5;
 }
 
-.msg-row { display: flex; gap: 8px; max-width: 88%; }
+.msg-row { display: flex; gap: 8px; max-width: min(88%, 760px); }
 .msg-row.bot { align-self: flex-start; }
 .msg-row.user { align-self: flex-end; flex-direction: row-reverse; }
 
@@ -154,3 +157,25 @@
 @media (max-width: 700px) {
     .chat-wrap { height: 75vh; max-width: 100%; }
 }
+
+
+/* ---------- "Start a new chat?" confirmation ---------- */
+.chat-confirm {
+    position: fixed; inset: 0; z-index: 1200; display: none;
+    align-items: center; justify-content: center; padding: 20px;
+    background: rgba(0, 0, 0, 0.45);
+}
+.chat-confirm.open { display: flex; }
+.chat-confirm-box {
+    background: #fff; border-radius: 16px; padding: 26px 28px; width: 100%; max-width: 400px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25); text-align: center;
+}
+.chat-confirm-box h3 { margin: 0 0 8px; font-size: 1.15rem; color: var(--leaf-dark); }
+.chat-confirm-box p { margin: 0 0 20px; font-size: 0.92rem; color: #6b675e; line-height: 1.45; }
+.chat-confirm-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.chat-confirm-actions button {
+    padding: 10px 20px; border-radius: 999px; font-size: 0.9rem; font-weight: 700; cursor: pointer; font-family: inherit;
+}
+.chat-confirm-actions .cancel { background: #fff; color: var(--leaf-dark); border: 1.5px solid var(--leaf); }
+.chat-confirm-actions .ok { background: var(--leaf); color: #fff; border: 1.5px solid var(--leaf); }
+.chat-confirm-actions .ok:hover { background: var(--leaf-dark); border-color: var(--leaf-dark); }

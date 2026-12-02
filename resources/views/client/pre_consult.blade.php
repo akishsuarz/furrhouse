@@ -6,7 +6,7 @@
     <p>Chat with the Furrhouse assistant before your visit.</p>
 </div>
 
-<link rel="stylesheet" href="{{ asset('css/ai-chat.css') }}">
+<link rel="stylesheet" href="{{ asset('css/ai-chat.css') }}?v={{ @filemtime(public_path('css/ai-chat.css')) }}">
 
 <div class="chat-wrap">
     <div class="chat-header">
@@ -33,9 +33,20 @@
     </form>
 </div>
 
-<p style="max-width:620px; font-size:0.78rem; color:#8a877c; margin-top:10px;">
+<p style="font-size:0.78rem; color:#8a877c; margin-top:10px;">
     Please don't include personal details such as names or phone numbers. This chat gives general pet-care guidance and screening only. It is not a diagnosis, so please see the vet for any concern.
 </p>
+
+<div class="chat-confirm" id="newChatConfirm" role="dialog" aria-modal="true" aria-labelledby="newChatTitle">
+    <div class="chat-confirm-box">
+        <h3 id="newChatTitle">Start a new chat?</h3>
+        <p>Are you sure you want to start a new chat? The current conversation will be cleared.</p>
+        <div class="chat-confirm-actions">
+            <button type="button" class="cancel" id="newChatCancel">Cancel</button>
+            <button type="button" class="ok" id="newChatOk">Yes, start new chat</button>
+        </div>
+    </div>
+</div>
 
 <script>
 const csrfToken = "{{ csrf_token() }}";
@@ -430,7 +441,17 @@ chatBody.addEventListener('click', (e) => {
     }
 });
 
-document.getElementById('newChat').addEventListener('click', startOver);
+// "New chat" asks first, so a conversation is never cleared by accident.
+const confirmBox = document.getElementById('newChatConfirm');
+const closeConfirm = () => confirmBox.classList.remove('open');
+document.getElementById('newChat').addEventListener('click', () => {
+    confirmBox.classList.add('open');
+    document.getElementById('newChatCancel').focus();
+});
+document.getElementById('newChatCancel').addEventListener('click', closeConfirm);
+document.getElementById('newChatOk').addEventListener('click', () => { closeConfirm(); startOver(); });
+confirmBox.addEventListener('click', (e) => { if (e.target === confirmBox) closeConfirm(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeConfirm(); });
 
 // ---------- Keep the conversation ----------
 function saveChat() {
