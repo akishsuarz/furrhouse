@@ -15,6 +15,7 @@
             <div class="title">Furrhouse Assistant</div>
             <div class="status">Online</div>
         </div>
+        <button type="button" id="newChat" class="chip-btn" style="margin-left:auto;" title="Clear this conversation and start a new one">New chat</button>
     </div>
 
     <div class="chat-body" id="chatBody"></div>
@@ -43,6 +44,10 @@ const clientPets = @json($pets->map(fn($p) => ['id' => $p->id, 'name' => $p->pet
 const commonSpecies = @json($commonSpecies);
 const symptomsBySpecies = @json($symptomsBySpecies);
 const bookUrl = "{{ route('client.book') }}";
+
+// The conversation is kept in this browser so it is still here after opening another page or tab.
+const STORE_KEY = 'furrhouse-chat-{{ auth()->id() }}';
+const STORE_DAYS = 7;
 
 const chatBody = document.getElementById('chatBody');
 const chatForm = document.getElementById('chatForm');
@@ -91,11 +96,13 @@ function userMessage(text) {
     scrollDown();
 }
 
-function makeChip(label, onClick, extraClass = '') {
+function makeChip(label, action, data = {}, extraClass = '') {
     const btn = document.createElement('button');
+    btn.type = 'button';
     btn.className = 'chip-btn ' + extraClass;
     btn.textContent = label;
-    btn.addEventListener('click', onClick);
+    btn.dataset.action = action;
+    Object.entries(data).forEach(([k, v]) => { btn.dataset[k] = v; });
     return btn;
 }
 
@@ -202,11 +209,7 @@ function askQuestion(text) {
 // ---------- Conversation flow ----------
 function startFlow() {
     setMode('faq');
-    const chip = makeChip('My pet is not feeling well', (e) => {
-        userMessage('My pet is not feeling well');
-        disableChipsIn(e.target.closest('.chip-row'));
-        setTimeout(askWhichPet, 350);
-    });
+    const chip = makeChip('My pet is not feeling well', 'sick');
     botMessage(
         "Hi! I'm the Furrhouse assistant. You can ask me about pet health and care or about the clinic, or I can help with a pre-consultation for your pet. What can I help you with today?",
         [chip]
@@ -217,19 +220,12 @@ function askWhichPet() {
     if (clientPets.length === 0) {
         botMessage(
             "It looks like you don't have any pets registered yet. I'll need a registered pet on file to save this check to their record.",
-            [makeChip('Register a pet', () => { window.location.href = "{{ route('client.my_pets') }}"; })]
+            [makeChip('Register a pet', 'go', { href: "{{ route('client.my_pets') }}" })]
         );
         return;
     }
 
-    const chips = clientPets.map(pet => makeChip(`${pet.name} (${pet.species || 'unknown'})`, (e) => {
-        userMessage(`${pet.name} (${pet.species || 'unknown'})`);
-        context.petId = pet.id;
-        context.petName = pet.name;
-        context.species = pet.species;
-        disableChipsIn(e.target.closest('.chip-row'));
-        setTimeout(() => checkSpecies(pet.species), 350);
-    }));
+    const chips = clientPets.map(pet => makeChip(`${pet.name} (${pet.species || 'unknown'})`, 'pet', { petId: pet.id }));
     botMessage('Oh no, sorry to hear that. Which pet is this about?', chips);
 }
 
@@ -240,7 +236,7 @@ function checkSpecies(species) {
     if (!matched || !context.petId) {
         botMessage(
             `I'm not able to check symptoms for that type of pet through this tool yet — it's best to bring ${esc(context.petName || 'your pet')} in so a vet can take a proper look. Would you like to book an appointment?`,
-            [makeChip('Book an appointment', () => { window.location.href = bookUrl; })]
+            [makeChip('Book an appointment', 'go', { href: bookUrl })]
         );
         return;
     }
@@ -254,12 +250,7 @@ function askDescribe() {
     chatInput.focus();
     botMessage(
         `Got it, ${esc(context.petName || 'your pet')}. Please type the symptoms you've noticed: what is happening, since when, and anything else that seems unusual. You can write in English or Filipino.`,
-        [makeChip('Pick from a checklist instead', (e) => {
-            userMessage('Pick from a checklist instead');
-            disableChipsIn(e.target.closest('.chip-row'));
-            setMode('faq');
-            setTimeout(() => askChecklist(context.species), 350);
-        })]
+        [makeChip('Pick from a checklist instead', 'checklist')]
     );
 }
 
@@ -307,30 +298,10 @@ function askChecklist(species) {
     chipWrap.style.marginLeft = '34px';
 
     options.forEach(symptom => {
-        const btn = document.createElement('button');
-        btn.className = 'chip-btn';
-        btn.textContent = symptom;
-        btn.addEventListener('click', () => {
-            const idx = context.symptoms.indexOf(symptom);
-            if (idx === -1) {
-                context.symptoms.push(symptom);
-                btn.classList.add('selected');
-                btn.textContent = '✓ ' + symptom;
-            } else {
-                context.symptoms.splice(idx, 1);
-                btn.classList.remove('selected');
-                btn.textContent = symptom;
-            }
-            finishBtn.disabled = context.symptoms.length === 0;
-        });
-        chipWrap.appendChild(btn);
+        chipWrap.appendChild(makeChip(symptom, 'symptom', { symptom }));
     });
 
-    const finishBtn = makeChip("That's all", () => {
-        userMessage(context.symptoms.join(', '));
-        disableChipsIn(chipWrap);
-        setTimeout(submitSymptoms, 400);
-    }, 'finish');
+    const finishBtn = makeChip("That's all", 'finish', {}, 'finish');
     finishBtn.disabled = true;
     chipWrap.appendChild(finishBtn);
 
@@ -358,14 +329,12 @@ function showResult(result) {
     setMode('faq');
 
     const chips = [
-        makeChip('Book an appointment', () => { window.location.href = bookUrl; }),
-        makeChip('Start over', () => { chatBody.innerHTML = ''; context = newContext(); faqHistory = []; startFlow(); }),
+        makeChip('Book an appointment', 'go', { href: bookUrl }),
+        makeChip('Start over', 'startover'),
     ];
     // A red (High urgency) result: offer the emergency booking, with this pet already chosen.
     if (result.urgency === 'High' && context.petId) {
-        chips.unshift(makeChip('Book an ER visit', () => {
-            window.location.href = bookUrl + '?er=1&pet=' + context.petId;
-        }));
+        chips.unshift(makeChip('Book an ER visit', 'go', { href: bookUrl + '?er=1&pet=' + context.petId }));
     }
     if (result.message) {
         // Emergency, or no clear match: message only, no ranked condition.
@@ -393,6 +362,118 @@ function showResult(result) {
     botMessage(html, chips);
 }
 
-startFlow();
+// ---------- Chip clicks (one handler, so restored chips work too) ----------
+function startOver() {
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    chatBody.innerHTML = '';
+    context = newContext();
+    faqHistory = [];
+    setBusy(false);
+    startFlow();
+}
+
+chatBody.addEventListener('click', (e) => {
+    const btn = e.target.closest('button.chip-btn[data-action]');
+    if (!btn || btn.disabled) return;
+    const row = btn.closest('.chip-row');
+
+    switch (btn.dataset.action) {
+        case 'go':
+            window.location.href = btn.dataset.href;
+            break;
+        case 'sick':
+            userMessage('My pet is not feeling well');
+            disableChipsIn(row);
+            setTimeout(askWhichPet, 350);
+            break;
+        case 'pet': {
+            const pet = clientPets.find(p => String(p.id) === btn.dataset.petId);
+            if (!pet) break;
+            userMessage(`${pet.name} (${pet.species || 'unknown'})`);
+            context.petId = pet.id;
+            context.petName = pet.name;
+            context.species = pet.species;
+            disableChipsIn(row);
+            setTimeout(() => checkSpecies(pet.species), 350);
+            break;
+        }
+        case 'checklist':
+            userMessage('Pick from a checklist instead');
+            disableChipsIn(row);
+            setMode('faq');
+            setTimeout(() => askChecklist(context.species), 350);
+            break;
+        case 'symptom': {
+            const symptom = btn.dataset.symptom;
+            const idx = context.symptoms.indexOf(symptom);
+            if (idx === -1) {
+                context.symptoms.push(symptom);
+                btn.classList.add('selected');
+                btn.textContent = '✓ ' + symptom;
+            } else {
+                context.symptoms.splice(idx, 1);
+                btn.classList.remove('selected');
+                btn.textContent = symptom;
+            }
+            const finish = row.querySelector('[data-action="finish"]');
+            if (finish) finish.disabled = context.symptoms.length === 0;
+            break;
+        }
+        case 'finish':
+            userMessage(context.symptoms.join(', '));
+            disableChipsIn(row);
+            setTimeout(submitSymptoms, 400);
+            break;
+        case 'startover':
+            startOver();
+            break;
+    }
+});
+
+document.getElementById('newChat').addEventListener('click', startOver);
+
+// ---------- Keep the conversation ----------
+function saveChat() {
+    try {
+        const copy = chatBody.cloneNode(true);
+        copy.querySelector('#typingRow')?.remove();
+        if (!copy.children.length) return;
+        localStorage.setItem(STORE_KEY, JSON.stringify({ t: Date.now(), html: copy.innerHTML, context, faqHistory }));
+    } catch (e) { /* storage full or blocked: the chat simply is not kept */ }
+}
+
+function restoreChat() {
+    try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return false;
+        const saved = JSON.parse(raw);
+        if (!saved.html || Date.now() - saved.t > STORE_DAYS * 86400000) {
+            localStorage.removeItem(STORE_KEY);
+            return false;
+        }
+        chatBody.innerHTML = saved.html;
+        chatBody.querySelector('#typingRow')?.remove();
+        context = Object.assign(newContext(), saved.context || {});
+        faqHistory = Array.isArray(saved.faqHistory) ? saved.faqHistory : [];
+        setMode(context.mode);
+
+        // If the person left before an answer arrived, say so instead of leaving the question hanging.
+        const last = chatBody.lastElementChild;
+        if (last && last.classList.contains('msg-row') && last.classList.contains('user')) {
+            botMessage("Sorry, that answer didn't finish loading. Please send it again.");
+        }
+        scrollDown();
+        return true;
+    } catch (e) {
+        return false;
+    }
+}
+
+let saveTimer = null;
+new MutationObserver(() => { clearTimeout(saveTimer); saveTimer = setTimeout(saveChat, 150); })
+    .observe(chatBody, { childList: true, subtree: true, attributes: true });
+window.addEventListener('pagehide', saveChat);
+
+if (!restoreChat()) startFlow();
 </script>
 @endsection

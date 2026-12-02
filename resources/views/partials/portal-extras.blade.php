@@ -41,7 +41,7 @@
     }
 </style>
 
-<button type="button" id="sbToggle" aria-label="Open the menu" title="Menu"></button>
+<button type="button" id="sbToggle" aria-label="Open the menu" title="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4A7A1E" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <div id="sbBackdrop"></div>
 
 <script>

@@ -209,6 +209,21 @@ function goToStep2() {
     document.getElementById('stepLabel2').style.color = 'var(--leaf-dark)';
 }
 
+// Pressing Enter (or "Go" on a phone keyboard) on the first step must open Pet Info.
+// Before, it submitted the form through the hidden "Skip for now" button and registered without a pet.
+document.getElementById('registerForm').addEventListener('submit', function (e) {
+    if (document.getElementById('step2').style.display === 'none') {
+        e.preventDefault();
+        goToStep2();
+    }
+});
+// On the pet step, Enter inside a box should not trigger "Skip for now" either.
+document.getElementById('registerForm').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target.tagName === 'INPUT' && document.getElementById('step2').style.display !== 'none') {
+        e.preventDefault();
+    }
+});
+
 function goToStep1() {
     document.getElementById('step2').style.display = 'none';
     document.getElementById('step1').style.display = 'block';
