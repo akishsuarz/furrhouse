@@ -106,6 +106,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/service-materials/{material}', [\App\Http\Controllers\Admin\ServiceMaterialController::class, 'update'])->name('materials.update');
     Route::post('/service-materials/{material}/delete', [\App\Http\Controllers\Admin\ServiceMaterialController::class, 'destroy'])->name('materials.destroy');
 
+    Route::get('/appointments', [\App\Http\Controllers\Admin\AppointmentListController::class, 'index'])->name('appointments');
     Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics');
     Route::get('/users', [UserManagementController::class, 'index'])->name('users');
     Route::post('/users', [UserManagementController::class, 'store'])->name('users.store');

@@ -72,14 +72,6 @@
         @endforelse
     </table>
 
-    @if($logs->hasPages())
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; font-size:0.82rem;">
-        <span style="color:#6b675e;">Page {{ $logs->currentPage() }} of {{ $logs->lastPage() }}</span>
-        <div style="display:flex; gap:8px;">
-            @if($logs->previousPageUrl())<a href="{{ $logs->previousPageUrl() }}" class="pill-btn">← Newer</a>@endif
-            @if($logs->nextPageUrl())<a href="{{ $logs->nextPageUrl() }}" class="pill-btn">Older →</a>@endif
-        </div>
-    </div>
-    @endif
+    @include('partials.pager', ['paginator' => $logs, 'prev' => 'Newer', 'next' => 'Older'])
 </div>
 @endsection

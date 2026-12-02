@@ -31,7 +31,6 @@
                         @unless(\App\Support\MainAdmin::is(auth()->user()))
                 <a href="{{ route('settings') }}" class="{{ request()->routeIs('settings*') ? 'active' : '' }}"><span class="ic"></span> Settings</a>
             @endunless
-            <a href="#"><span class="ic"></span> Settings</a>
         </nav>
 
         <form method="POST" action="{{ route('logout') }}" class="portal-user">

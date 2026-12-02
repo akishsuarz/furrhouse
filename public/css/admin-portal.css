@@ -95,3 +95,43 @@ table.admin-table td { padding: 10px 6px; border-bottom: 1px solid #f0eee6; }
     padding: 5px 14px; font-size: 0.78rem; cursor: pointer;
 }
 .filter-toggle button.active { background: var(--leaf); color: white; border-color: var(--leaf); }
+
+
+/* ---------- Revision: status pills, clickable rows, Previous/Next buttons ---------- */
+.status-pill { border: 1px solid transparent; }
+.status-pill.done, .status-pill.paid, .status-pill.active, .status-pill.ok, .status-pill.completed { border-color: var(--leaf); }
+.status-pill.in-progress, .status-pill.waiting, .status-pill.pending, .status-pill.low { border-color: #E3B97C; }
+.status-pill.critical, .status-pill.inactive, .status-pill.off-duty, .status-pill.cancelled, .status-pill.no-show { border-color: #E3A99F; }
+.status-pill.confirmed { background: var(--leaf-pale); color: var(--leaf-dark); border-color: var(--leaf); }
+.status-pill.completed { background: var(--leaf-pale); color: var(--leaf-dark); }
+.status-pill.checked-in { background: #E3EEFB; color: #1D4E89; border-color: #9DB9DA; }
+.status-pill.cancelled, .status-pill.no-show { background: #FBE7E2; color: var(--danger); }
+.status-pill.rescheduled { background: #FCE9D4; color: #A3651A; border-color: #E3B97C; }
+
+.row-link { cursor: pointer; }
+.row-link:hover td { background: var(--leaf-pale); }
+
+.pager { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 0.82rem; flex-wrap: wrap; gap: 8px; }
+.pager-info { color: #6b675e; }
+.pager-btns { display: flex; gap: 8px; align-items: center; }
+.pager-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 104px; height: 36px; padding: 0 16px; box-sizing: border-box;
+    border-radius: 999px; background: var(--leaf-pale); color: var(--leaf-dark);
+    font-size: 0.82rem; font-weight: 700; text-decoration: none; line-height: 1;
+}
+a.pager-btn:hover { background: var(--leaf); color: #fff; }
+.pager-btn.disabled { opacity: 0.45; cursor: default; }
+
+
+/* ---------- Revision: inventory table alignment ---------- */
+.status-pill { white-space: nowrap; display: inline-block; }
+#stockTable th, #stockTable td { vertical-align: middle; }
+#stockTable th:nth-child(n+3), #stockTable td:nth-child(n+3) { text-align: center; }
+.row-actions { display: flex; gap: 6px; align-items: center; justify-content: center; }
+.row-actions form { margin: 0; }
+.row-actions .pill-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 30px; padding: 0 14px; box-sizing: border-box;
+    white-space: nowrap; line-height: 1; font-family: inherit; cursor: pointer;
+}

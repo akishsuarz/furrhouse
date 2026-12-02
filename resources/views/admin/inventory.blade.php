@@ -69,13 +69,15 @@
                 <td style="color:#8a877c;">{{ $it->reorder_level }}</td>
                 <td style="font-size:0.82rem;">{{ $it->unit_price > 0 ? $money($it->unit_price) : '—' }}</td>
                 <td><span class="status-pill {{ str_replace('_','-',$it->status) }}">{{ $it->status_label }}</span></td>
-                <td style="display:flex; gap:6px;">
+                <td>
+                    <div class="row-actions">
                     <a href="{{ route('admin.restocks.create', ['item' => $it->id]) }}" class="pill-btn" style="text-decoration:none;">Restock</a>
                     <button type="button" class="pill-btn" style="border:none; cursor:pointer;" onclick="openTakeStock({{ $it->id }}, @js($it->item_name), {{ $it->quantity }})">Take Stock</button>
                     <form method="POST" action="{{ route('admin.inventory.destroy', $it) }}" onsubmit="return confirm('Delete this item?')">
                         @csrf @method('DELETE')
                         <button class="pill-btn" style="border:none; cursor:pointer; color:var(--danger);">Delete</button>
                     </form>
+                    </div>
                 </td>
             </tr>
             @endforeach

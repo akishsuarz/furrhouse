@@ -24,7 +24,7 @@
     </div>
     <div class="admin-topbar-icons">
         @if(\Illuminate\Support\Facades\Route::has('admin.restocks'))
-            <a href="{{ route('admin.restocks') }}" class="pill-btn" style="text-decoration:none;">Restock receipts</a>
+            <a href="{{ route('admin.restocks') }}" class="pill-btn" style="text-decoration:none;">Supply purchases</a>
         @endif
     </div>
 </div>
@@ -38,7 +38,7 @@
 
 {{-- Revenue by kind of charge --}}
 <div class="panel">
-    <div class="panel-head"><h2>Revenue by category</h2><span style="font-size:0.8rem; color:#8a877c;">Paid bills{{ $selectedMonth ? ' · ' . $monthOptions[$selectedMonth] : ' · all time' }}, before discounts</span></div>
+    <div class="panel-head"><h2>Revenue by category</h2></div>
     <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px;">
         @foreach(['service', 'medicine', 'procedure', 'supply', 'confinement', 'other'] as $t)
             <div style="border:1px solid var(--line); border-radius:10px; padding:10px 12px;">
@@ -113,14 +113,6 @@
         @endforelse
     </table>
 
-    @if($bills->hasPages())
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; font-size:0.82rem;">
-        <span style="color:#6b675e;">Page {{ $bills->currentPage() }} of {{ $bills->lastPage() }}</span>
-        <div style="display:flex; gap:8px;">
-            @if($bills->previousPageUrl())<a href="{{ $bills->previousPageUrl() }}" class="pill-btn">← Newer</a>@endif
-            @if($bills->nextPageUrl())<a href="{{ $bills->nextPageUrl() }}" class="pill-btn">Older →</a>@endif
-        </div>
-    </div>
-    @endif
+    @include('partials.pager', ['paginator' => $bills, 'prev' => 'Newer', 'next' => 'Older'])
 </div>
 @endsection

@@ -6,11 +6,6 @@
         <h1 style="font-family:'Fredoka',sans-serif; font-size:1.4rem; margin:0; color:var(--leaf-dark);">Admin Dashboard</h1>
         <p style="margin:2px 0 0; color:#6b675e; font-size:0.85rem;">Overview — {{ now()->format('l, F j, Y') }}</p>
     </div>
-    <div class="admin-topbar-icons">
-        <input type="search" placeholder="Search...">
-        <div class="admin-bell"></div>
-        <div class="avatar-circle" style="background:var(--leaf);"></div>
-    </div>
 </div>
 
 <div class="stat-row-5">
@@ -45,7 +40,7 @@
     <div class="panel">
         <div class="panel-head">
             <h2>Today's Appointments</h2>
-            <a href="#">View all →</a>
+            <a href="{{ route('admin.appointments') }}">View all →</a>
         </div>
         <table class="admin-table">
             <tr><th>Time</th><th>Pet</th><th>Owner</th><th>Service</th><th>Status</th></tr>
@@ -66,13 +61,13 @@
     <div class="panel">
         <div class="panel-head">
             <h2>Recent Billings</h2>
-            <a href="#">View all →</a>
+            <a href="{{ route('admin.billing') }}">View all →</a>
         </div>
         <table class="admin-table">
             <tr><th>Receipt</th><th>Pet</th><th>Amount</th><th>Status</th></tr>
             @forelse($recentBillings as $b)
-            <tr>
-                <td>#{{ 1000 + $b->id }}</td>
+            <tr class="row-link" onclick="window.location='{{ route('admin.billing.show', $b) }}'" title="Open this bill">
+                <td><a href="{{ route('admin.billing.show', $b) }}" style="color:var(--leaf-dark); font-weight:700; text-decoration:none;">#{{ 1000 + $b->id }}</a></td>
                 <td>{{ $b->appointment->pet->pet_name ?? '—' }}</td>
                 <td>₱{{ number_format($b->total_amount, 0) }}</td>
                 <td><span class="status-pill {{ $b->payment_status }}">{{ ucfirst($b->payment_status) }}</span></td>

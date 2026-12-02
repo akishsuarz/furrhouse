@@ -47,9 +47,11 @@
                 $colors = ['admin' => '#4A7A1E', 'vet' => '#2A5D8A', 'frontdesk' => '#8A6D3B', 'groomer' => '#6A4C9C'];
             @endphp
             <tr data-status="{{ $s->is_active ? 'active' : 'inactive' }}">
-                <td style="display:flex; align-items:center; gap:8px;">
-                    <div class="avatar-circle" style="background:{{ $colors[$s->role] }};">{{ $initials }}</div>
-                    {{ $s->full_name }}
+                <td>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <div class="avatar-circle" style="background:{{ $colors[$s->role] }};">{{ $initials }}</div>
+                        {{ $s->full_name }}
+                    </div>
                 </td>
                 <td><span class="role-pill {{ $s->role }}">{{ ucfirst($s->role === 'frontdesk' ? 'Front Desk' : $s->role) }}</span></td>
                 <td style="font-size:0.82rem;">{{ $s->email }}</td>
@@ -194,15 +196,7 @@
         @endforelse
     </table>
 
-    @if($owners->hasPages())
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; font-size:0.82rem;">
-        <span style="color:#6b675e;">Page {{ $owners->currentPage() }} of {{ $owners->lastPage() }}</span>
-        <div style="display:flex; gap:8px;">
-            @if($owners->previousPageUrl())<a href="{{ $owners->previousPageUrl() }}" class="pill-btn">← Previous</a>@endif
-            @if($owners->nextPageUrl())<a href="{{ $owners->nextPageUrl() }}" class="pill-btn">Next →</a>@endif
-        </div>
-    </div>
-    @endif
+    @include('partials.pager', ['paginator' => $owners])
 </div>
 
 @endif

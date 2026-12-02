@@ -55,6 +55,7 @@
         @empty
         <p style="font-size:0.85rem; color:#6b675e;">Every registered pet has an RFID tag linked.</p>
         @endforelse
+        @include('partials.pager', ['paginator' => $unlinkedPets])
     </div>
 </div>
 @endsection
