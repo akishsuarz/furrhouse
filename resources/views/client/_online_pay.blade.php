@@ -15,11 +15,6 @@
         </form>
 
         @if($mode === 'maya_sandbox')
-            <div style="font-size:0.78rem; color:#4a463d; margin-top:10px; line-height:1.6;">
-                You will be taken to the Maya test page. Use the test wallet:<br>
-                <strong>+639900100900</strong> · password <strong>Password@1</strong> · code <strong>123456</strong>
-            </div>
-
             <form method="POST" action="{{ $startUrl }}" style="margin-top:10px;">
                 @csrf
                 <input type="hidden" name="practice" value="1">

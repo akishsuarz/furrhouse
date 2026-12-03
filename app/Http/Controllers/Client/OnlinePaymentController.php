@@ -98,7 +98,7 @@ class OnlinePaymentController extends Controller
         }
 
         if ($request->input('result') === 'cancel') {
-            return redirect($back)->withErrors(['payment' => 'The payment was cancelled. You can try again whenever you are ready.']);
+            return $this->resultPage($payment, $back, 'cancelled', 'Payment cancelled', 'The payment was cancelled. You can try again whenever you are ready.');
         }
 
         $state = $this->online->verify($payment);
@@ -118,7 +118,7 @@ class OnlinePaymentController extends Controller
         if ($state === 'failed') {
             $this->online->fail($payment, 'The Maya sandbox payment was declined or not completed.');
 
-            return redirect($back)->withErrors(['payment' => 'The payment was not completed (declined or cancelled). You can try again.']);
+            return $this->resultPage($payment, $back, 'failed', 'Payment failed', "Maya couldn't complete this payment. Nothing was charged. You can try again, or use the practice checkout.");
         }
 
         // Maya has not reported the result yet: show a waiting page that checks again by itself.
@@ -156,13 +156,13 @@ class OnlinePaymentController extends Controller
         $outcome = in_array($request->input('outcome'), ['success', 'failed', 'cancel'], true) ? $request->input('outcome') : 'cancel';
 
         if ($outcome === 'cancel') {
-            return redirect($back)->withErrors(['payment' => 'The payment was cancelled. You can try again whenever you are ready.']);
+            return $this->resultPage($payment, $back, 'cancelled', 'Payment cancelled', 'The payment was cancelled. You can try again whenever you are ready.');
         }
 
         if ($outcome === 'failed') {
             $this->online->fail($payment, 'The practice payment was declined (test).');
 
-            return redirect($back)->withErrors(['payment' => 'The payment was declined (test). You can try again.']);
+            return $this->resultPage($payment, $back, 'failed', 'Payment failed', 'The payment was declined (test). Nothing was charged. You can try again.');
         }
 
         try {
@@ -174,6 +174,22 @@ class OnlinePaymentController extends Controller
         return redirect($back)->with('success', $payment->kind === 'bill'
             ? 'Payment received (sandbox). Your bill is paid and your receipt was issued and sent to you.'
             : 'Payment received (sandbox). Your appointment is now booked.');
+    }
+
+    // A failed or cancelled payment: tell the pet owner, count down 5 seconds, then go back to the payment page.
+    private function resultPage(Payment $payment, string $back, string $kind, string $title, string $message)
+    {
+        // Also leave the message on the payment page they come back to.
+        redirect($back)->withErrors(['payment' => $message]);
+
+        return view('client.online_result', [
+            'kind' => $kind,
+            'title' => $title,
+            'message' => $message,
+            'backUrl' => $back,
+            'target' => $payment->kind === 'bill' ? 'your bill' : 'the payment page',
+            'seconds' => 5,
+        ]);
     }
 
     private function backUrl(Payment $payment): string

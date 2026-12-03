@@ -109,11 +109,6 @@
                     <li>No time slot is needed. The front desk assigns a vet right away.</li>
                     <li>ER visits can be booked <strong>24 hours a day, every day</strong>.</li>
                 </ul>
-                @unless($erOpen)
-                    <div style="margin-top:12px; background:#FBEAE7; color:#8E2F22; border-radius:8px; padding:10px 12px; font-size:0.85rem;">
-                        The clinic is closed right now ({{ $hoursText }}). ER visits can be booked during clinic hours. Outside them, please call the clinic.
-                    </div>
-                @endunless
             </div>
         </div>
 

@@ -188,8 +188,8 @@ class BookAppointmentController extends Controller
             ->with('success', 'Appointment requested! Please pay via online payment to complete your booking.');
     }
 
-    // Emergency (ER) visit: booked right away for an extra fee, and the pet
-    // must arrive within the time window (2 hours by default).
+    // Emergency (ER) visit: open 24 hours a day, every day. Booked right away for an extra fee,
+    // and the pet must arrive within the time window (2 hours by default).
     private function storeEmergency(Request $request, ScheduleService $schedule)
     {
         $data = $request->validate([
@@ -198,12 +198,6 @@ class BookAppointmentController extends Controller
         ]);
 
         $pet = Auth::user()->pets()->findOrFail($data['pet_id']);
-
-        if (!$schedule->isWithinOpeningHours()) {
-            return back()
-                ->withErrors(['pet_id' => 'ER visits can be booked during clinic hours (' . $schedule->hoursText() . '). Outside those hours, please call the clinic.'])
-                ->withInput();
-        }
 
         $alreadyBooked = Appointment::where('pet_id', $pet->id)
             ->where('is_emergency', true)

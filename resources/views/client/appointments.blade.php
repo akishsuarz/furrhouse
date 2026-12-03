@@ -11,8 +11,9 @@
 </div>
 
 <div style="background:#EAF1F8; border:1px solid #BFD3E6; color:#2a5d8a; border-radius:12px; padding:12px 16px; margin-bottom:14px; font-size:0.86rem; line-height:1.6;">
-    <strong>Rescheduling:</strong> you can ask for a new date up to <strong>{{ $noticeDays }} days before</strong> the appointment.
-    It can't be done on the day before, on the same day, or after the day has passed. The front desk approves each request.
+    <strong>Rescheduling:</strong> ask the front desk to move your appointment <strong>at least {{ $noticeDays }} days before</strong> the visit.
+    Example: for an appointment on Dec 10, you can ask until Dec {{ 10 - $noticeDays }}. Requests are not accepted closer than that, on the day itself, or after it has passed.
+    The front desk approves each request, and your current appointment stays as it is until then.
 </div>
 
 @foreach($decisions as $d)
