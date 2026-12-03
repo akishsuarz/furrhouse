@@ -6,7 +6,7 @@
 <div class="admin-topbar">
     <div>
         <h1 style="font-family:'Fredoka',sans-serif; font-size:1.4rem; margin:0; color:var(--leaf-dark);">Receipts</h1>
-        <p style="margin:2px 0 0; color:#6b675e; font-size:0.85rem;">Every digital receipt issued when a bill was paid.</p>
+        <p style="margin:2px 0 0; color:#6b675e; font-size:0.85rem;">Every digital receipt, newest first: paid bills and payments made online when booking.</p>
     </div>
 </div>
 
@@ -34,6 +34,21 @@
     <table class="admin-table">
         <tr><th>Receipt</th><th>Pet &amp; owner</th><th>Paid</th><th>Method</th><th>Amount</th><th>Received by</th><th></th></tr>
         @forelse($receipts as $b)
+        @if($b instanceof \App\Models\Payment)
+        <tr>
+            <td><strong>{{ $b->receipt_no }}</strong><div style="font-size:0.72rem; color:#8a877c;">Paid when booking</div></td>
+            <td>
+                <strong>{{ $b->appointment->pet->pet_name ?? '—' }}</strong>
+                <div style="font-size:0.76rem; color:#8a877c;">{{ $b->client->formal_name ?? ($b->appointment->pet->owner_formal_name ?? '—') }}</div>
+            </td>
+            <td style="font-size:0.82rem;">{{ $b->paid_at ? $b->paid_at->format('M d, Y g:i A') : '—' }}</td>
+            <td style="font-size:0.82rem;">{{ $b->method_label }}</td>
+            <td style="font-weight:700;">{{ $money($b->amount) }}</td>
+            <td style="font-size:0.8rem;">{{ $b->verifier->full_name ?? 'Online' }}</td>
+            <td><a href="{{ route('frontdesk.payments.receipt', $b) }}" class="pill-btn" style="text-decoration:none;">Open</a></td>
+        </tr>
+        @continue
+        @endif
         <tr>
             <td><strong>{{ $b->receipt_no }}</strong><div style="font-size:0.72rem; color:#8a877c;">{{ $b->bill_no }}</div></td>
             <td>
@@ -52,14 +67,6 @@
         @endforelse
     </table>
 
-    @if($receipts->hasPages())
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; font-size:0.82rem;">
-        <span style="color:#6b675e;">Page {{ $receipts->currentPage() }} of {{ $receipts->lastPage() }}</span>
-        <div style="display:flex; gap:8px;">
-            @if($receipts->previousPageUrl())<a href="{{ $receipts->previousPageUrl() }}" class="pill-btn">← Newer</a>@endif
-            @if($receipts->nextPageUrl())<a href="{{ $receipts->nextPageUrl() }}" class="pill-btn">Older →</a>@endif
-        </div>
-    </div>
-    @endif
+    @include('partials.pager', ['paginator' => $receipts, 'prev' => 'Newer', 'next' => 'Older'])
 </div>
 @endsection

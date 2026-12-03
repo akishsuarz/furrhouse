@@ -203,6 +203,9 @@ class SeedDemoData extends Command
             $base = 30 + $m * 3.5;
             $season = 1 + 0.15 * sin(($monthStart->month - 3) / 12 * 2 * M_PI);
             $count = (int) round($base * $season * mt_rand(92, 108) / 100 * ($availableDays / $monthStart->daysInMonth));
+            if ($isCurrent && now()->day <= 1) {
+                $count = 0; // it is the 1st: there is no past day in this month yet
+            }
 
             for ($i = 0; $i < $count; $i++) {
                 $day = mt_rand(1, $availableDays);
@@ -296,9 +299,16 @@ class SeedDemoData extends Command
         $vet = $needsVet && ($isPast || $this->chance(0.7)) ? $this->pick($this->vets->all()) : null;
         $groomer = $needsGroomer && $this->groomers->isNotEmpty() && ($isPast || $this->chance(0.7)) ? $this->pick($this->groomers->all()) : null;
 
-        if ($er) {
+        // An ER visit that is on its way right now (pending or confirmed) happens "now".
+        // A past ER visit happened on its own day, at any hour: the clinic takes emergencies 24 hours.
+        $liveEr = $er && in_array($status, ['pending', 'confirmed'], true);
+
+        if ($liveEr) {
             $visitAt = now();
             $createdAt = now();
+        } elseif ($er) {
+            $visitAt = $date->copy()->setTime(mt_rand(0, 23), mt_rand(0, 59));
+            $createdAt = $visitAt->copy()->subMinutes(mt_rand(5, 25));
         } else {
             $visitAt = $date->copy()->setTime($hour, 0);
             $createdAt = $visitAt->copy()->subDays(mt_rand(1, 6));
@@ -313,15 +323,15 @@ class SeedDemoData extends Command
             'vet_id' => $vet?->id,
             'groomer_id' => $groomer?->id,
             'service_type' => mb_substr(implode(', ', array_column($specs, 'name')), 0, 250),
-            'appointment_date' => $er ? today()->toDateString() : $date->toDateString(),
-            'appointment_time' => $er ? now()->format('H:i') : sprintf('%02d:00', $hour),
+            'appointment_date' => $liveEr ? today()->toDateString() : $date->toDateString(),
+            'appointment_time' => $liveEr ? now()->format('H:i') : ($er ? $visitAt->format('H:i') : sprintf('%02d:00', $hour)),
             'status' => $status,
             'notes' => $er ? 'Demo emergency: vomiting and very weak' : ($this->chance(0.15) ? $this->pick($this->notes) : null),
             'slot_count' => $slots,
             'needs_vet' => $needsVet,
             'needs_groomer' => $needsGroomer,
             'is_emergency' => $er,
-            'arrive_by' => $er ? now()->addMinutes(90) : null,
+            'arrive_by' => $liveEr ? now()->addMinutes(90) : ($er ? $visitAt->copy()->addMinutes(90) : null),
             'created_at' => $createdAt,
             'updated_at' => $createdAt,
         ]));

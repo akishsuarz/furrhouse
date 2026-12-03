@@ -467,3 +467,14 @@ textarea.notes-box {
 }
 a.pager-btn:hover { background: var(--leaf); color: #fff; }
 .pager-btn.disabled { opacity: 0.45; cursor: default; }
+
+/* ---------- Receipts: centered on screen, clean when printed ---------- */
+.receipt-wrap { max-width: 720px; margin: 0 auto; }
+.receipt-sheet { background: #fff; }
+@media print {
+    @page { margin: 0; }
+    body { background: #fff !important; }
+    .portal-sidebar, .no-print, #sbToggle, #sbBackdrop { display: none !important; }
+    .portal-main { margin: 0 !important; padding: 14mm 0 0 !important; }
+    .receipt-sheet { border: 0 !important; box-shadow: none !important; }
+}

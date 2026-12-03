@@ -1,4 +1,5 @@
 @extends('layouts.frontdesk-portal')
+@section('title', 'Receipt ' . $payment->receipt_no)
 @section('content')
 
 @php
@@ -7,16 +8,13 @@
     $owner = $payment->client->full_name ?? '—';
 @endphp
 
-<style>
-    @media print { .portal-sidebar, .no-print { display:none !important; } .portal-main { margin:0 !important; padding:0 !important; } }
-</style>
-
+<div class="receipt-wrap">
 <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
     <a href="{{ route('frontdesk.payments', ['tab' => 'paid']) }}" class="pill-btn" style="text-decoration:none;">← Back to Online Payments</a>
     <button type="button" class="pill-btn" style="cursor:pointer;" onclick="window.print()">Print</button>
 </div>
 
-<div class="panel" style="max-width:720px; background:#fff;">
+<div class="panel receipt-sheet">
     <table width="100%" cellspacing="0" cellpadding="0" style="font-family:'DejaVu Sans', Arial, sans-serif; font-size:12px; color:#232323;">
         <tr>
             <td align="center" style="padding-bottom:10px; border-bottom:3px solid #6FA828;">
@@ -80,5 +78,6 @@
             </td>
         </tr>
     </table>
+</div>
 </div>
 @endsection
