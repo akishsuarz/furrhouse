@@ -43,6 +43,10 @@
             <p class="auth-footnote">
                 Staff accounts are created by the clinic administrator.
             </p>
+            <p class="auth-footnote" style="margin-top:6px;">
+                <a href="{{ route('legal.terms') }}" target="_blank" rel="noopener">Terms of Service</a> ·
+                <a href="{{ route('legal.privacy') }}" target="_blank" rel="noopener">Privacy Policy</a>
+            </p>
         </div>
     </div>
 </div>

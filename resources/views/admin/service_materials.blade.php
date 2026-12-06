@@ -20,8 +20,8 @@
 
 <div class="panel" style="background:#FFFCF3; border-color:#E6D3A8;">
     <div style="font-size:0.86rem; color:#4a463d; line-height:1.6;">
-        <strong>Charge on the bill?</strong> Leave it unticked when the service price already includes the item (for example the vaccine in a vaccination).
-        Tick it only for items that are priced separately, and they will be added to the bill as a separate line.
+        <strong>Charge on the invoice?</strong> Leave it unticked when the service price already includes the item (for example the vaccine in a vaccination).
+        Tick it only for items that are priced separately, and they will be added to the invoice as a separate line.
         Check-ups and consultations are not listed: they are completed by consultation entries.
     </div>
 </div>
@@ -47,7 +47,7 @@
                     <input type="number" name="quantity" min="1" max="100" value="{{ $m->quantity }}" class="mat-input" style="width:70px;">
                 </label>
                 <label style="font-size:0.8rem; display:flex; align-items:center; gap:5px;">
-                    <input type="checkbox" name="billable" value="1" {{ $m->billable ? 'checked' : '' }}> Charge on the bill
+                    <input type="checkbox" name="billable" value="1" {{ $m->billable ? 'checked' : '' }}> Charge on the invoice
                 </label>
                 <button class="pill-btn" style="border:none; cursor:pointer;">Save</button>
                 <button type="submit" formaction="{{ route('admin.materials.destroy', $m) }}" class="pill-btn" style="border:none; cursor:pointer; color:var(--danger);" onclick="return confirm('Remove this material from the service?');">Remove</button>
@@ -68,7 +68,7 @@
                 <input type="number" name="quantity" min="1" max="100" value="1" class="mat-input" style="width:70px;">
             </label>
             <label style="font-size:0.8rem; display:flex; align-items:center; gap:5px;">
-                <input type="checkbox" name="billable" value="1"> Charge on the bill
+                <input type="checkbox" name="billable" value="1"> Charge on the invoice
             </label>
             <button class="confirm-btn" style="width:auto; padding:7px 18px; margin:0;">Add</button>
         </form>

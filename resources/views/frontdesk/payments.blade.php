@@ -19,7 +19,7 @@
 <div class="admin-topbar">
     <div>
         <h1 style="font-family:'Fredoka',sans-serif; font-size:1.4rem; margin:0; color:var(--leaf-dark);">Online Payments</h1>
-        <p style="margin:2px 0 0; color:#6b675e; font-size:0.85rem;">Maya payments are confirmed automatically and appear under Paid. For GCash, check each reference number and amount in the clinic's GCash account, then verify. A paid bill gets its receipt; a payment made when booking has its own payment receipt.</p>
+        <p style="margin:2px 0 0; color:#6b675e; font-size:0.85rem;">Maya payments are confirmed automatically and appear under Paid. For GCash, check each reference number and amount in the clinic's GCash account, then verify. A paid invoice gets its receipt; a payment made when booking has its own payment receipt.</p>
     </div>
 </div>
 
@@ -53,7 +53,7 @@
             <td>
                 <strong>{{ $pet->pet_name ?? '—' }}</strong>
                 @if($isBill)
-                    <div style="font-size:0.76rem; color:#6b675e;">Bill {{ $b->bill_no ?? '' }}</div>
+                    <div style="font-size:0.76rem; color:#6b675e;">Invoice {{ $b->bill_no ?? '' }}</div>
                 @else
                     <div style="font-size:0.76rem; color:#6b675e;">
                         Appointment {{ $a ? \Carbon\Carbon::parse($a->appointment_date)->format('M d, Y') . ' · ' . \Carbon\Carbon::parse($a->appointment_time)->format('g:i A') : '' }}
@@ -112,7 +112,7 @@
                         @csrf
                         <input type="text" name="reference_no" value="{{ $p->reference_no }}" inputmode="numeric" required class="pay-input" style="width:140px;" placeholder="GCash ref. no.">
                         <button type="submit" class="confirm-btn" style="width:auto; padding:7px 14px; margin:0;"
-                                onclick="return confirm('{{ $isBill ? 'Verify this payment? The bill will be marked paid and the receipt will be issued and sent.' : 'Verify this payment? The appointment will be booked and the pet owner will be notified.' }}');">
+                                onclick="return confirm('{{ $isBill ? 'Verify this payment? The invoice will be marked paid and the receipt will be issued and sent.' : 'Verify this payment? The appointment will be booked and the pet owner will be notified.' }}');">
                             ✔ {{ $tab === 'pending' ? 'Record payment' : 'Verify' }}
                         </button>
                     </form>

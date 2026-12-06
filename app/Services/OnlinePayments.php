@@ -93,9 +93,9 @@ class OnlinePayments
             $bill = Billing::findOrFail($payment->billing_id);
 
             if ($bill->payment_status === 'paid') {
-                $payment->update(['status' => 'cancelled', 'rejection_reason' => 'The bill was already paid another way.']);
+                $payment->update(['status' => 'cancelled', 'rejection_reason' => 'The invoice was already paid another way.']);
 
-                throw ValidationException::withMessages(['payment' => 'This bill was already paid, so this payment was cancelled.']);
+                throw ValidationException::withMessages(['payment' => 'This invoice was already paid, so this payment was cancelled.']);
             }
 
             $this->bills->recordPayment($bill, 'maya', $payment->request_ref, null, $payment);

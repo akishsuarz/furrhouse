@@ -78,13 +78,13 @@
 
             <label class="cf-label"> Surgery / procedure performed (optional)</label>
             <input type="text" name="procedure_performed" maxlength="200" class="cf-input" value="{{ old('procedure_performed') }}" placeholder="e.g. Spay (ovariohysterectomy), wound suturing">
-            <div style="font-size:0.74rem; color:#8a877c; margin-top:3px;">It goes on the pet's record and on the bill. The front desk sets the price.</div>
+            <div style="font-size:0.74rem; color:#8a877c; margin-top:3px;">It goes on the pet's record and on the invoice. The front desk sets the price.</div>
 
             {{-- Supplies used --}}
             <div style="margin-top:20px; padding-top:6px; border-top:1px solid var(--line);">
                 <h3 style="margin:12px 0 2px; font-size:0.98rem; color:var(--leaf-dark);"> Supplies used on {{ $pet->pet_name }}</h3>
                 <p style="font-size:0.78rem; color:#8a877c; margin:0;">
-                    Syringes, sutures, IV fluids and the like. They are taken from the inventory when you save, and added to the patient's bill.
+                    Syringes, sutures, IV fluids and the like. They are taken from the inventory when you save, and added to the patient's invoice.
                 </p>
                 <div id="supList"></div>
                 <button type="button" class="pill-btn" id="addSupBtn" style="margin-top:12px;">+ Add supply</button>
@@ -94,7 +94,7 @@
             <div style="margin-top:20px; padding-top:6px; border-top:1px solid var(--line);">
                 <h3 style="margin:12px 0 2px; font-size:0.98rem; color:var(--leaf-dark);"> Medicines prescribed</h3>
                 <p style="font-size:0.78rem; color:#8a877c; margin:0;">
-                    Add each medicine on its own card. If a medicine is in the clinic inventory, you can take it from stock right here. It is logged in the Inventory activity history and added to the bill.
+                    Add each medicine on its own card. If a medicine is in the clinic inventory, you can take it from stock right here. It is logged in the Inventory activity history and added to the invoice.
                 </p>
 
                 <div id="medList"></div>

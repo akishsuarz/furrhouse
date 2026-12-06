@@ -29,6 +29,7 @@ class QuickVisitController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
+            'consent' => ['accepted'],
             'owner_last_name' => ['required', 'string', 'max:50'],
             'owner_first_name' => ['required', 'string', 'max:50'],
             'owner_middle_name' => ['nullable', 'string', 'max:50'],
@@ -44,6 +45,7 @@ class QuickVisitController extends Controller
             'pets.*.color' => ['nullable', 'string', 'max:50'],
             'pets.*.birthdate' => ['nullable', 'date', 'before_or_equal:today'],
         ], [
+            'consent.accepted' => 'Please confirm that the pet owner agrees to the Terms of Service and the Privacy Policy.',
             'pets.*.pet_name.required' => 'Please enter the name of each pet.',
             'pets.*.species.required' => 'Please choose the species of each pet.',
             'pets.*.size.required' => 'Please choose the size of each pet.',

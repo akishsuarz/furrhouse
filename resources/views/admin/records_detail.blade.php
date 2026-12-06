@@ -63,7 +63,7 @@
             </div>
             <div style="color:#6b675e;">
                 {{ $i->performed_on->format('M d, Y') }}{{ $b->appointment?->vet ? ' · Dr. ' . $b->appointment->vet->full_name : '' }}
-                · {{ $money($i->amount) }} · Bill {{ $b->bill_no }}{{ $b->receipt_no ? ' · Receipt ' . $b->receipt_no : '' }}
+                · {{ $money($i->amount) }} · Invoice {{ $b->bill_no }}{{ $b->receipt_no ? ' · Receipt ' . $b->receipt_no : '' }}
             </div>
         </div>
     @empty
@@ -73,9 +73,9 @@
 
 {{-- Bills and receipts --}}
 <div class="panel">
-    <div class="panel-head"><h2>Bills &amp; receipts</h2></div>
+    <div class="panel-head"><h2>Invoices &amp; receipts</h2></div>
     <table class="admin-table">
-        <tr><th>Bill</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th>Receipt</th></tr>
+        <tr><th>Invoice</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th>Receipt</th></tr>
         @forelse($billings as $b)
         <tr>
             <td><strong>{{ $b->bill_no }}</strong>@if($b->has_surgery)<span style="background:#EDE4F6; color:#6A4C9C; border-radius:999px; padding:1px 8px; font-size:0.64rem; font-weight:700; margin-left:4px;">Surgery</span>@endif</td>
@@ -91,7 +91,7 @@
             <td style="font-size:0.8rem;">{{ $b->receipt_no ?: '—' }}</td>
         </tr>
         @empty
-        <tr><td colspan="6" style="color:#8a877c;">No bills yet.</td></tr>
+        <tr><td colspan="6" style="color:#8a877c;">No invoices yet.</td></tr>
         @endforelse
     </table>
 </div>

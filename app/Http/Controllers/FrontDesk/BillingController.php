@@ -110,7 +110,7 @@ class BillingController extends Controller
         }
 
         return redirect()->route('frontdesk.bill.show', $bill)
-            ->with('success', 'The bill is ready. Check the items, fix anything that needs changing, then finalize it.');
+            ->with('success', 'The invoice is ready. Check the items, fix anything that needs changing, then finalize it.');
     }
 
     // ------------------------------------------------------------------
@@ -175,7 +175,7 @@ class BillingController extends Controller
             ]);
         }
 
-        return back()->with('success', 'Item added to the bill.');
+        return back()->with('success', 'Item added to the invoice.');
     }
 
     public function updateItem(Request $request, Billing $bill, BillingItem $item)
@@ -199,7 +199,7 @@ class BillingController extends Controller
 
         $this->bills->removeLine($item);
 
-        return back()->with('success', 'Line removed from the bill.');
+        return back()->with('success', 'Line removed from the invoice.');
     }
 
     // Confinement: admitted and discharged dates, charged per day.
@@ -208,7 +208,7 @@ class BillingController extends Controller
         if ($request->boolean('clear')) {
             $this->bills->setConfinement($bill, null, null);
 
-            return back()->with('success', 'Confinement removed from the bill.');
+            return back()->with('success', 'Confinement removed from the invoice.');
         }
 
         $data = $request->validate([
@@ -221,7 +221,7 @@ class BillingController extends Controller
 
         $this->bills->setConfinement($bill, $data['admitted_on'], $data['discharged_on'], isset($data['rate']) ? (float) $data['rate'] : null);
 
-        return back()->with('success', 'Confinement added to the bill.');
+        return back()->with('success', 'Confinement added to the invoice.');
     }
 
     public function details(Request $request, Billing $bill)
@@ -235,7 +235,7 @@ class BillingController extends Controller
         $discount = (float) ($data['discount'] ?? 0);
 
         if ($discount > $bill->subtotal) {
-            throw ValidationException::withMessages(['discount' => 'The discount cannot be more than the bill subtotal.']);
+            throw ValidationException::withMessages(['discount' => 'The discount cannot be more than the invoice subtotal.']);
         }
 
         $this->bills->setDiscountAndNotes($bill, $discount, $data['notes'] ?? null);
@@ -248,7 +248,7 @@ class BillingController extends Controller
     {
         $this->bills->pullFromVisit($bill);
 
-        return back()->with('success', 'The bill was updated with the latest from the visit.');
+        return back()->with('success', 'The invoice was updated with the latest from the visit.');
     }
 
     public function finalize(Billing $bill)
@@ -256,8 +256,8 @@ class BillingController extends Controller
         $finalized = $this->bills->finalize($bill, Auth::id());
 
         $message = $finalized->payment_status === 'paid'
-            ? 'Bill finalized. It was already fully paid online, so the receipt has been issued.'
-            : 'Bill finalized. The pet owner can now see it and pay online, or you can take payment here.';
+            ? 'Invoice finalized. It was already fully paid online, so the receipt has been issued.'
+            : 'Invoice finalized. The pet owner can now see it and pay online, or you can take payment here.';
 
         return redirect()->route('frontdesk.bill.show', $finalized)->with('success', $message);
     }
@@ -266,14 +266,14 @@ class BillingController extends Controller
     {
         $this->bills->reopen($bill);
 
-        return back()->with('success', 'The bill is open for editing again. Finalize it when it is correct.');
+        return back()->with('success', 'The invoice is open for editing again. Finalize it when it is correct.');
     }
 
     public function destroy(Billing $bill)
     {
         $this->bills->deleteDraft($bill);
 
-        return redirect()->route('frontdesk.billing')->with('success', 'The draft bill was deleted.');
+        return redirect()->route('frontdesk.billing')->with('success', 'The draft invoice was deleted.');
     }
 
     // Take payment at the front desk: cash, or a GCash reference.
@@ -308,7 +308,7 @@ class BillingController extends Controller
 
         if ($data['method'] === 'cash' && $online && $online->status === 'submitted') {
             throw ValidationException::withMessages([
-                'method' => 'The pet owner sent a GCash payment for this bill. Verify or reject it under Payments first.',
+                'method' => 'The pet owner sent a GCash payment for this invoice. Verify or reject it under Payments first.',
             ]);
         }
 

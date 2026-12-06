@@ -9,7 +9,7 @@
 <div class="receipt-wrap">
 <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
     <a href="{{ route('frontdesk.receipts') }}" class="pill-btn" style="text-decoration:none;">← Back to Receipts</a>
-    <a href="{{ route('frontdesk.bill.show', $bill) }}" class="pill-btn" style="text-decoration:none;">View the bill</a>
+    <a href="{{ route('frontdesk.bill.show', $bill) }}" class="pill-btn" style="text-decoration:none;">View the invoice</a>
     <a href="{{ route('frontdesk.receipts.pdf', $bill) }}" class="pill-btn" style="text-decoration:none;">⬇ Download PDF</a>
     <button type="button" class="pill-btn" style="cursor:pointer;" onclick="window.print()">🖨 Print</button>
     @if($bill->client)

@@ -20,7 +20,7 @@
 <div class="admin-topbar">
     <div>
         <h1 style="font-family:'Fredoka',sans-serif; font-size:1.4rem; margin:0; color:var(--leaf-dark);">Billing History</h1>
-        <p style="margin:2px 0 0; color:#6b675e; font-size:0.85rem;">Every bill and receipt. Click a section to see only that kind of charge.</p>
+        <p style="margin:2px 0 0; color:#6b675e; font-size:0.85rem;">Every invoice and receipt. Click a section to see only that kind of charge.</p>
     </div>
     <div class="admin-topbar-icons">
         @if(\Illuminate\Support\Facades\Route::has('admin.restocks'))
@@ -30,7 +30,7 @@
 </div>
 
 <div class="stat-row">
-    <div class="stat-card"><div class="num">{{ $stats['count'] }}</div><div class="label">Bills</div></div>
+    <div class="stat-card"><div class="num">{{ $stats['count'] }}</div><div class="label">Invoices</div></div>
     <div class="stat-card"><div class="num">{{ $money($stats['billed']) }}</div><div class="label">Billed</div></div>
     <div class="stat-card" style="border-color:var(--leaf);"><div class="num" style="color:var(--leaf-dark);">{{ $money($stats['collected']) }}</div><div class="label">Collected</div></div>
     <div class="stat-card {{ $stats['outstanding'] > 0 ? 'alert' : '' }}"><div class="num">{{ $money($stats['outstanding']) }}</div><div class="label">Outstanding</div></div>
@@ -82,7 +82,7 @@
 
 <div class="panel">
     <table class="admin-table">
-        <tr><th>Bill</th><th>Pet &amp; owner</th><th>Charges</th><th>Total</th><th>Status</th><th>Date</th><th></th></tr>
+        <tr><th>Invoice</th><th>Pet &amp; owner</th><th>Charges</th><th>Total</th><th>Status</th><th>Date</th><th></th></tr>
         @forelse($bills as $b)
         @php $types = $b->billingItems->pluck('item_type')->unique(); @endphp
         <tr>
@@ -109,7 +109,7 @@
             <td><a href="{{ route('admin.billing.show', ['bill' => $b] + $query()) }}" class="pill-btn" style="text-decoration:none;">Open</a></td>
         </tr>
         @empty
-        <tr><td colspan="7" style="color:#8a877c;">No bills match this view.</td></tr>
+        <tr><td colspan="7" style="color:#8a877c;">No invoices match this view.</td></tr>
         @endforelse
     </table>
 

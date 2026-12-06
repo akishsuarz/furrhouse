@@ -34,8 +34,8 @@
     <tr><td>Cancelled</td><td class="n">{{ $s['cancelled'] }}</td></tr>
     <tr><td>Upcoming</td><td class="n">{{ $s['upcoming'] }}</td></tr>
     <tr><td>Emergency (ER) visits</td><td class="n">{{ $s['emergencies'] }}</td></tr>
-    <tr><td>{{ $focus ? 'Revenue from this service (paid, before discounts)' : 'Revenue (paid bills)' }}</td><td class="n">{{ $money($s['revenue']) }}</td></tr>
-    <tr><td>Outstanding (unpaid bills)</td><td class="n">{{ $money($s['outstanding']) }}</td></tr>
+    <tr><td>{{ $focus ? 'Revenue from this service (paid, before discounts)' : 'Revenue (paid invoices)' }}</td><td class="n">{{ $money($s['revenue']) }}</td></tr>
+    <tr><td>Outstanding (unpaid invoices)</td><td class="n">{{ $money($s['outstanding']) }}</td></tr>
     <tr><td>Average per paid visit</td><td class="n">{{ $money($s['average']) }}</td></tr>
     @if($focus)
         <tr><td>Times performed (completed)</td><td class="n">{{ $s['performed'] }}</td></tr>
@@ -104,6 +104,6 @@
     <p class="note">Straight-line trend over the last 12 full months. R² = {{ number_format($forecast['count']['r2'], 2) }}. An estimate, not a promise.</p>
 @endif
 
-<p class="note" style="margin-top:14px;">Counted by visit date. Revenue counts paid bills only, after discounts (before discounts in one-service mode). Draft and voided bills are never counted.</p>
+<p class="note" style="margin-top:14px;">Counted by visit date. Revenue counts paid invoices only, after discounts (before discounts in one-service mode). Draft and voided invoices are never counted.</p>
 </body>
 </html>

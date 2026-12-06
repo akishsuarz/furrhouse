@@ -57,8 +57,8 @@ class AnalyticsController extends Controller
             ['Cancelled', $s['cancelled']],
             ['Upcoming', $s['upcoming']],
             ['Emergency (ER) visits', $s['emergencies']],
-            [$d['serviceId'] ? 'Revenue from this service (paid bills, before discounts)' : 'Revenue (paid bills)', round($s['revenue'], 2)],
-            ['Outstanding (unpaid bills)', round($s['outstanding'], 2)],
+            [$d['serviceId'] ? 'Revenue from this service (paid invoices, before discounts)' : 'Revenue (paid invoices)', round($s['revenue'], 2)],
+            ['Outstanding (unpaid invoices)', round($s['outstanding'], 2)],
             ['Average per paid visit', round($s['average'], 2)],
             ['Discounts given', round($s['discounts'], 2)],
         ];

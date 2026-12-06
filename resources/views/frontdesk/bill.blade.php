@@ -28,7 +28,7 @@
 <div class="admin-topbar">
     <div>
         <h1 style="font-family:'Fredoka',sans-serif; font-size:1.4rem; margin:0; color:var(--leaf-dark);">
-            Bill {{ $bill->bill_no ?: '#' . $bill->id }}
+            Invoice {{ $bill->bill_no ?: '#' . $bill->id }}
             <span class="type-pill" style="background:{{ $statusColors[$bill->payment_status] ?? '#6b675e' }}; vertical-align:middle; font-size:0.75rem;">{{ $bill->status_label }}</span>
         </h1>
         <p style="margin:2px 0 0; color:#6b675e; font-size:0.85rem;">
@@ -55,7 +55,7 @@
                 @if($isDraft)
                 <form method="POST" action="{{ route('frontdesk.bill.refresh', $bill) }}" class="no-print">
                     @csrf
-                    <button class="pill-btn" style="border:none; cursor:pointer;" title="Add services, supplies and online payments from the visit that are not on the bill yet">↻ Pull latest from the visit</button>
+                    <button class="pill-btn" style="border:none; cursor:pointer;" title="Add services, supplies and online payments from the visit that are not on the invoice yet">↻ Pull latest from the visit</button>
                 </form>
                 @endif
             </div>
@@ -79,7 +79,7 @@
                         <td style="font-weight:700;">{{ $money($item->amount) }}</td>
                         <td class="no-print" style="white-space:nowrap;">
                             <button form="upd-{{ $item->id }}" class="pill-btn" style="border:none; cursor:pointer;">Save</button>
-                            <button form="rm-{{ $item->id }}" class="pill-btn" style="border:none; cursor:pointer; color:var(--danger);" onclick="return confirm('Remove this line from the bill?');">✕</button>
+                            <button form="rm-{{ $item->id }}" class="pill-btn" style="border:none; cursor:pointer; color:var(--danger);" onclick="return confirm('Remove this line from the invoice?');">✕</button>
                         </td>
                     @else
                         <td>{{ $item->description }}</td>
@@ -110,7 +110,7 @@
         {{-- ================= Add from the inventory ================= --}}
         <div class="panel no-print">
             <div class="panel-head"><h2>Add medicine or supplies from the inventory</h2></div>
-            <p style="font-size:0.78rem; color:#8a877c; margin:-6px 0 6px;">These are taken from stock when you finalize the bill. Items a vet already took for this patient are added automatically.</p>
+            <p style="font-size:0.78rem; color:#8a877c; margin:-6px 0 6px;">These are taken from stock when you finalize the invoice. Items a vet already took for this patient are added automatically.</p>
             <form method="POST" action="{{ route('frontdesk.bill.items.store', $bill) }}">
                 @csrf
                 <input type="hidden" name="mode" value="inventory">
@@ -200,7 +200,7 @@
                 <form method="POST" action="{{ route('frontdesk.bill.confinement', $bill) }}" style="margin-top:6px;">
                     @csrf
                     <input type="hidden" name="clear" value="1">
-                    <button class="pill-btn" style="border:none; cursor:pointer; color:var(--danger);">Remove confinement from the bill</button>
+                    <button class="pill-btn" style="border:none; cursor:pointer; color:var(--danger);">Remove confinement from the invoice</button>
                 </form>
             @endif
         </div>
@@ -223,7 +223,7 @@
             </div>
             @if($bill->prepaid_amount > $bill->total_amount)
                 <div style="background:#FFF8E5; border-radius:8px; padding:8px 10px; font-size:0.78rem; color:#8A6D3B; margin-top:8px;">
-                    The pet owner paid {{ $money($bill->prepaid_amount - $bill->total_amount) }} more than this bill. Please return or credit the difference at the desk.
+                    The pet owner paid {{ $money($bill->prepaid_amount - $bill->total_amount) }} more than this invoice. Please return or credit the difference at the desk.
                 </div>
             @endif
         </div>
@@ -236,7 +236,7 @@
                 @csrf
                 <label class="bl-label" style="margin-top:0;">Discount (₱)</label>
                 <input type="number" name="discount" step="0.01" min="0" class="bl-input" value="{{ $bill->discount }}">
-                <label class="bl-label">Notes (shown on the bill)</label>
+                <label class="bl-label">Notes (shown on the invoice)</label>
                 <textarea name="notes" rows="3" maxlength="1000" class="bl-input" placeholder="e.g. Senior citizen discount, payment arrangement...">{{ $bill->notes }}</textarea>
                 <button class="pill-btn" style="margin-top:10px; border:none; cursor:pointer;">Save</button>
             </form>
@@ -244,12 +244,12 @@
 
         <div class="panel no-print" style="border-color:var(--leaf);">
             <div class="panel-head"><h2>Finalize</h2></div>
-            <p style="font-size:0.82rem; color:#6b675e; margin:0 0 10px;">Check every line first. Finalizing locks the amounts, takes the added supplies from the inventory, and shows the bill to the pet owner.</p>
-            <form method="POST" action="{{ route('frontdesk.bill.finalize', $bill) }}" onsubmit="return confirm('Finalize this bill? The amounts will be locked.');">
+            <p style="font-size:0.82rem; color:#6b675e; margin:0 0 10px;">Check every line first. Finalizing locks the amounts, takes the added supplies from the inventory, and shows the invoice to the pet owner.</p>
+            <form method="POST" action="{{ route('frontdesk.bill.finalize', $bill) }}" onsubmit="return confirm('Finalize this invoice? The amounts will be locked.');">
                 @csrf
-                <button class="confirm-btn"> Finalize bill</button>
+                <button class="confirm-btn"> Finalize invoice</button>
             </form>
-            <form method="POST" action="{{ route('frontdesk.bill.delete', $bill) }}" onsubmit="return confirm('Delete this draft bill?');" style="margin-top:8px;">
+            <form method="POST" action="{{ route('frontdesk.bill.delete', $bill) }}" onsubmit="return confirm('Delete this draft invoice?');" style="margin-top:8px;">
                 @csrf
                 <button class="pill-btn" style="border:none; cursor:pointer; color:var(--danger);">Delete draft</button>
             </form>
@@ -263,7 +263,7 @@
 
             @if($onlinePayment && $onlinePayment->status === 'submitted')
                 <div style="background:#EAF1F8; border-radius:8px; padding:10px 12px; font-size:0.82rem; color:#2a5d8a; margin-bottom:10px;">
-                    The pet owner sent a GCash payment (reference <strong>{{ $onlinePayment->reference_no }}</strong>) for this bill. Check it in your GCash account and verify it below, or under Payments.
+                    The pet owner sent a GCash payment (reference <strong>{{ $onlinePayment->reference_no }}</strong>) for this invoice. Check it in your GCash account and verify it below, or under Payments.
                 </div>
             @endif
 
@@ -289,9 +289,9 @@
                 <button class="confirm-btn" style="margin-top:12px;">Record payment of {{ $money($bill->balance_due) }}</button>
             </form>
 
-            <form method="POST" action="{{ route('frontdesk.bill.reopen', $bill) }}" style="margin-top:8px;" onsubmit="return confirm('Open this bill for editing again?');">
+            <form method="POST" action="{{ route('frontdesk.bill.reopen', $bill) }}" style="margin-top:8px;" onsubmit="return confirm('Open this invoice for editing again?');">
                 @csrf
-                <button class="pill-btn" style="border:none; cursor:pointer;">Edit bill again</button>
+                <button class="pill-btn" style="border:none; cursor:pointer;">Edit invoice again</button>
             </form>
         </div>
         @endif

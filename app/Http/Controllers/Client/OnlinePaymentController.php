@@ -48,7 +48,7 @@ class OnlinePaymentController extends Controller
         );
 
         if ($bill->payment_status === 'paid') {
-            return redirect()->route('client.bills.show', $bill)->with('success', 'This bill is already paid.');
+            return redirect()->route('client.bills.show', $bill)->with('success', 'This invoice is already paid.');
         }
 
         $existing = Payment::where('billing_id', $bill->id)->where('kind', 'bill')->latest('id')->first();
@@ -70,7 +70,7 @@ class OnlinePaymentController extends Controller
             'status' => 'pending',
         ])->save();
 
-        return $this->go($payment, 'Bill ' . $bill->bill_no . ' for ' . ($bill->pet->pet_name ?? 'your pet'));
+        return $this->go($payment, 'Invoice ' . $bill->bill_no . ' for ' . ($bill->pet->pet_name ?? 'your pet'));
     }
 
     private function go(Payment $payment, string $itemName)
@@ -111,7 +111,7 @@ class OnlinePaymentController extends Controller
             }
 
             return redirect($back)->with('success', $payment->kind === 'bill'
-                ? 'Payment received (sandbox). Your bill is paid and your receipt was issued and sent to you.'
+                ? 'Payment received (sandbox). Your invoice is paid and your receipt was issued and sent to you.'
                 : 'Payment received (sandbox). Your appointment is now booked.');
         }
 
@@ -172,7 +172,7 @@ class OnlinePaymentController extends Controller
         }
 
         return redirect($back)->with('success', $payment->kind === 'bill'
-            ? 'Payment received (sandbox). Your bill is paid and your receipt was issued and sent to you.'
+            ? 'Payment received (sandbox). Your invoice is paid and your receipt was issued and sent to you.'
             : 'Payment received (sandbox). Your appointment is now booked.');
     }
 
@@ -187,7 +187,7 @@ class OnlinePaymentController extends Controller
             'title' => $title,
             'message' => $message,
             'backUrl' => $back,
-            'target' => $payment->kind === 'bill' ? 'your bill' : 'the payment page',
+            'target' => $payment->kind === 'bill' ? 'your invoice' : 'the payment page',
             'seconds' => 5,
         ]);
     }
@@ -204,7 +204,7 @@ class OnlinePaymentController extends Controller
         if ($payment->kind === 'bill') {
             $bill = Billing::with('pet')->find($payment->billing_id);
 
-            return 'Bill ' . ($bill->bill_no ?? '') . ' for ' . ($bill->pet->pet_name ?? 'your pet');
+            return 'Invoice ' . ($bill->bill_no ?? '') . ' for ' . ($bill->pet->pet_name ?? 'your pet');
         }
 
         $appointment = Appointment::with('pet')->find($payment->appointment_id);

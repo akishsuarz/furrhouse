@@ -22,7 +22,7 @@
     <div class="stat-card-small">
         <span class="tag-pill today">TODAY</span>
         <div class="num">{{ $todayBillingCount }}</div>
-        <div class="label">Billing Transactions</div>
+        <div class="label">Invoices Issued</div>
     </div>
     <div class="stat-card-small {{ $lowStockCount > 0 ? 'tag-alert' : '' }}">
         <span class="tag-pill alert">ALERT</span>
@@ -60,20 +60,20 @@
 
     <div class="panel">
         <div class="panel-head">
-            <h2>Recent Billings</h2>
+            <h2>Recent Invoices</h2>
             <a href="{{ route('admin.billing') }}">View all →</a>
         </div>
         <table class="admin-table">
-            <tr><th>Receipt</th><th>Pet</th><th>Amount</th><th>Status</th></tr>
+            <tr><th>Invoice</th><th>Pet</th><th>Amount</th><th>Status</th></tr>
             @forelse($recentBillings as $b)
-            <tr class="row-link" onclick="window.location='{{ route('admin.billing.show', $b) }}'" title="Open this bill">
-                <td><a href="{{ route('admin.billing.show', $b) }}" style="color:var(--leaf-dark); font-weight:700; text-decoration:none;">#{{ 1000 + $b->id }}</a></td>
-                <td>{{ $b->appointment->pet->pet_name ?? '—' }}</td>
+            <tr class="row-link" onclick="window.location='{{ route('admin.billing.show', $b) }}'" title="Open this invoice">
+                <td><a href="{{ route('admin.billing.show', $b) }}" style="color:var(--leaf-dark); font-weight:700; text-decoration:none;">{{ $b->bill_no ?: '#' . $b->id }}</a></td>
+                <td>{{ $b->pet->pet_name ?? ($b->appointment->pet->pet_name ?? '—') }}</td>
                 <td>₱{{ number_format($b->total_amount, 0) }}</td>
                 <td><span class="status-pill {{ $b->payment_status }}">{{ ucfirst($b->payment_status) }}</span></td>
             </tr>
             @empty
-            <tr><td colspan="4" style="color:#8a877c;">No billing records yet.</td></tr>
+            <tr><td colspan="4" style="color:#8a877c;">No invoices yet.</td></tr>
             @endforelse
         </table>
         <div style="display:flex; justify-content:space-between; margin-top:14px; padding-top:12px; border-top:1px solid var(--line); font-weight:700; color:var(--leaf-dark);">

@@ -90,9 +90,13 @@
                         </div>
                     </div>
 
-                    <label style="display:flex; align-items:center; gap:8px; margin-top:16px; font-weight:400; font-size:0.82rem; cursor:pointer;">
-                        <input type="checkbox" id="tosCheck" required style="margin-top:0;">
-                        <span>I agree to the <strong>Terms of Service</strong> and <strong>Privacy Policy</strong>. I consent to Furrhouse storing my pet's health records digitally. <span class="req">*</span></span>
+                    <label style="display:flex; align-items:flex-start; gap:10px; margin-top:16px; font-weight:400; font-size:0.82rem; line-height:1.5; cursor:pointer;">
+                        <input type="checkbox" id="tosCheck" name="terms" value="1" required {{ old('terms') ? 'checked' : '' }} style="margin-top:3px; flex:none;">
+                        <span>I have read and agree to the
+                            <a href="{{ route('legal.terms') }}" target="_blank" rel="noopener" style="font-weight:700; color:var(--leaf-dark, #4A7A1E);">Terms of Service</a> and the
+                            <a href="{{ route('legal.privacy') }}" target="_blank" rel="noopener" style="font-weight:700; color:var(--leaf-dark, #4A7A1E);">Privacy Policy</a>.
+                            I consent to Furrhouse collecting and storing my information and my pets' health records, and sharing them with the clinic's veterinarians and staff
+                            and with the services that make the system work (payments, AI screening and email), as explained in the Privacy Policy. <span class="req">*</span></span>
                     </label>
 
                     <div style="display:flex; justify-content:flex-end; margin-top:20px;">

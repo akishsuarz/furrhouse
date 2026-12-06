@@ -24,7 +24,7 @@
     $cards = $focus ? [
         ['Times performed', $s['performed'], $s['performed'], $p['performed'] ?? null, 'completed visits with this service', false],
         ['Booked', $s['booked'], $s['booked'], $p['booked'] ?? null, 'not cancelled', false],
-        ['Revenue from this service', $money($s['revenue']), $s['revenue'], $p['revenue'] ?? null, 'paid bills, before discounts', false],
+        ['Revenue from this service', $money($s['revenue']), $s['revenue'], $p['revenue'] ?? null, 'paid invoices, before discounts', false],
         ['Average per time', $money($s['average']), null, null, 'revenue ÷ paid visits', false],
         ['Share of all appointments', $share . '%', null, null, 'of the appointments in this period', false],
         ['No-shows', $s['no_show'], $s['no_show'], $p['no_show'] ?? null, 'visits with this service', true],
@@ -32,9 +32,9 @@
     ] : [
         ['Appointments', $s['appointments'], $s['appointments'], $p['appointments'] ?? null, 'booked, not cancelled', false],
         ['Completed visits', $s['completed'], $s['completed'], $p['completed'] ?? null, 'finished', false],
-        ['Revenue', $money($s['revenue']), $s['revenue'], $p['revenue'] ?? null, 'paid bills', false],
-        ['Average per paid visit', $money($s['average']), $s['average'], $p['average'] ?? null, 'revenue ÷ paid bills', false],
-        ['Outstanding', $money($s['outstanding']), null, null, 'unpaid bills', false],
+        ['Revenue', $money($s['revenue']), $s['revenue'], $p['revenue'] ?? null, 'paid invoices', false],
+        ['Average per paid visit', $money($s['average']), $s['average'], $p['average'] ?? null, 'revenue ÷ paid invoices', false],
+        ['Outstanding', $money($s['outstanding']), null, null, 'unpaid invoices', false],
         ['No-shows', $s['no_show'], $s['no_show'], $p['no_show'] ?? null, 'did not come', true],
         ['Cancelled', $s['cancelled'], $s['cancelled'], $p['cancelled'] ?? null, 'cancelled', true],
         ['Upcoming', $s['upcoming'], null, null, 'not yet done', false],
@@ -144,7 +144,7 @@
     <div class="panel">
         <div class="panel-head"><h2>Revenue per {{ $unit }}</h2></div>
         @include('admin._bars', ['series' => $series, 'field' => 'revenue', 'money' => true, 'color' => '#2a5d8a'])
-        <p style="font-size:0.74rem; color:#8a877c; margin:8px 0 0;">Paid bills{{ $focus ? ' (this service only, before discounts)' : '' }}.</p>
+        <p style="font-size:0.74rem; color:#8a877c; margin:8px 0 0;">Paid invoices{{ $focus ? ' (this service only, before discounts)' : '' }}.</p>
     </div>
 </div>
 
@@ -331,9 +331,9 @@
     <ul style="font-size:0.84rem; color:#4a463d; line-height:1.8; margin:10px 0 0; padding-left:18px;">
         <li><strong>Everything is counted by the visit date</strong> (the date of the appointment).</li>
         <li><strong>Appointments</strong> are booked appointments that were not cancelled (completed, no-show and upcoming). <strong>Completed</strong> are the finished visits.</li>
-        <li><strong>Revenue</strong> counts only <strong>paid</strong> bills, after discounts. <strong>Outstanding</strong> is what unpaid bills still owe. Draft and voided bills are never counted.</li>
-        <li><strong>When you pick one service,</strong> the page shows only that service: how often it was booked or done, the revenue of its bill lines (before discounts), who performed it, the materials it used, and its own forecast.</li>
-        <li><strong>Revenue by category</strong> adds the bill lines (services, surgery, medicines, supplies, confinement, other), subtracts the discounts, and arrives at the revenue.</li>
+        <li><strong>Revenue</strong> counts only <strong>paid</strong> invoices, after discounts. <strong>Outstanding</strong> is what unpaid invoices still owe. Draft and voided invoices are never counted.</li>
+        <li><strong>When you pick one service,</strong> the page shows only that service: how often it was booked or done, the revenue of its invoice lines (before discounts), who performed it, the materials it used, and its own forecast.</li>
+        <li><strong>Revenue by category</strong> adds the invoice lines (services, surgery, medicines, supplies, confinement, other), subtracts the discounts, and arrives at the revenue.</li>
         <li><strong>Forecast:</strong> a straight line fitted to the last 12 full months (ordinary least squares). R² near 1 means the past months follow the line closely.</li>
     </ul>
 </details>

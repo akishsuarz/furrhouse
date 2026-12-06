@@ -30,7 +30,7 @@ class SeedDemoData extends Command
 {
     protected $signature = 'demo:seed {--months=12 : months of history} {--clients=60 : pet owners to create} {--fresh : remove earlier demo data first}';
 
-    protected $description = 'Fill the system with demo data (appointments, bills, consultations...) for the analytics';
+    protected $description = 'Fill the system with demo data (appointments, invoices, consultations...) for the analytics';
 
     private $services;
     private $vets;
@@ -45,7 +45,7 @@ class SeedDemoData extends Command
     private array $counts = [
         'pet owners' => 0, 'pets' => 0, 'appointments (completed)' => 0, 'appointments (cancelled)' => 0,
         'appointments (upcoming)' => 0, 'consultation entries' => 0, 'vaccinations' => 0,
-        'bills (paid)' => 0, 'bills (unpaid)' => 0, 'GCash payments' => 0, 'Maya payments' => 0, 'stock takes' => 0,
+        'invoices (paid)' => 0, 'invoices (unpaid)' => 0, 'GCash payments' => 0, 'Maya payments' => 0, 'stock takes' => 0,
         'restock receipts' => 0, 'AI chat entries' => 0,
     ];
     private float $revenue = 0;
@@ -120,7 +120,7 @@ class SeedDemoData extends Command
 
         $this->newLine(2);
         $this->table(['Created', 'Count'], collect($this->counts)->map(fn ($v, $k) => [$k, $v])->values()->all());
-        $this->info('Paid revenue in the demo bills: ₱' . number_format($this->revenue, 2));
+        $this->info('Paid revenue in the demo invoices: ₱' . number_format($this->revenue, 2));
         $this->line('Demo pet owners: client1@demo.furrhouse.test, client2@demo.furrhouse.test ... (password: password123)');
         $this->line('Remove everything again with: php artisan demo:clear');
 
@@ -602,7 +602,7 @@ class SeedDemoData extends Command
             'updated_at' => $paid ? $paidAt : $finalizedAt,
         ]));
 
-        $numbers = ['bill_no' => 'B-' . str_pad((string) $bill->id, 6, '0', STR_PAD_LEFT)];
+        $numbers = ['bill_no' => 'INV-' . str_pad((string) $bill->id, 6, '0', STR_PAD_LEFT)];
         if ($paid) {
             $numbers['receipt_no'] = config('clinic.receipt_prefix', 'FH') . '-' . $paidAt->year . '-' . str_pad((string) $bill->id, 6, '0', STR_PAD_LEFT);
             $numbers['receipt_issued_at'] = $paidAt;
@@ -632,12 +632,12 @@ class SeedDemoData extends Command
         }
 
         if (!$paid) {
-            $this->counts['bills (unpaid)']++;
+            $this->counts['invoices (unpaid)']++;
 
             return;
         }
 
-        $this->counts['bills (paid)']++;
+        $this->counts['invoices (paid)']++;
         $this->revenue += $total;
 
         if (in_array($method, ['gcash', 'maya'], true)) {

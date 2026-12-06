@@ -368,7 +368,7 @@
 <div data-tab-panel="procedures" style="display:none;">
     <div class="panel">
         <div class="panel-head"><h2> Surgeries &amp; procedures</h2></div>
-        <p style="font-size:0.78rem; color:#8a877c; margin:-6px 0 8px;">Surgeries and procedures from this pet's bills, and ones written in a consultation that are not billed yet. Record a new one in <strong>New consultation</strong>.</p>
+        <p style="font-size:0.78rem; color:#8a877c; margin:-6px 0 8px;">Surgeries and procedures from this pet's invoices, and ones written in a consultation that are not billed yet. Record a new one in <strong>New consultation</strong>.</p>
 
         @forelse($procedures as $pr)
             @php

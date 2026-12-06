@@ -68,6 +68,7 @@ class AuthController extends Controller
         $skipPet = $request->boolean('skip_pet');
 
         $rules = [
+            'terms' => ['accepted'],
             'last_name' => ['required', 'string', 'max:50'],
             'first_name' => ['required', 'string', 'max:50'],
             'middle_name' => ['nullable', 'string', 'max:50'],
@@ -95,6 +96,7 @@ class AuthController extends Controller
         $rules['photo'] = ['nullable', 'image', 'max:4096'];
 
         $data = $request->validate($rules, [
+            'terms.accepted' => 'Please agree to the Terms of Service and the Privacy Policy to register.',
             'pet_name.required' => 'Please enter your pet\'s name, or tap "Skip for now".',
             'species_select.required' => 'Please choose your pet\'s species.',
             'pet_size.required' => 'Please choose your pet\'s size.',

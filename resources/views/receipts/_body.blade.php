@@ -20,7 +20,7 @@
                     <td width="50%" align="right"><strong>Date paid:</strong> {{ $bill->paid_at ? $bill->paid_at->format('M d, Y g:i A') : '—' }}</td>
                 </tr>
                 <tr>
-                    <td><strong>Bill no.:</strong> {{ $bill->bill_no }}</td>
+                    <td><strong>Invoice no.:</strong> {{ $bill->bill_no }}</td>
                     <td align="right"><strong>Payment:</strong> {{ $bill->payment_method_label ?: '—' }}@if($bill->reference_no) · Ref. {{ $bill->reference_no }}@endif</td>
                 </tr>
                 <tr>

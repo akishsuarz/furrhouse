@@ -21,7 +21,7 @@
     </div>
     <div class="stat-card {{ $unpaidTotal > 0 ? 'alert' : '' }}">
         <div class="num">₱{{ number_format($unpaidTotal, 2) }}<span class="tag">{{ $unpaidTotal > 0 ? 'PENDING' : 'PAID' }}</span></div>
-        <div class="label">Unpaid Bill</div>
+        <div class="label">Unpaid Invoice</div>
     </div>
 </div>
 
@@ -96,7 +96,7 @@
             @if($unpaidTotal > 0)
             <a href="#" class="quick-action warn">
                 <span class="ic"></span>
-                <span>PAY PENDING BILL<span class="sub">₱{{ number_format($unpaidTotal, 2) }} due</span></span>
+                <span>PAY PENDING INVOICE<span class="sub">₱{{ number_format($unpaidTotal, 2) }} due</span></span>
             </a>
             @endif
         </div>

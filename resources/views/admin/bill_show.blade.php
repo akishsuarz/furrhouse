@@ -21,7 +21,7 @@
 <div class="admin-topbar">
     <div>
         <h1 style="font-family:'Fredoka',sans-serif; font-size:1.4rem; margin:0; color:var(--leaf-dark);">
-            Bill {{ $bill->bill_no ?: '#' . $bill->id }}
+            Invoice {{ $bill->bill_no ?: '#' . $bill->id }}
             <span style="background:{{ $statusColors[$bill->payment_status] ?? '#6b675e' }}; color:#fff; border-radius:999px; padding:2px 12px; font-size:0.72rem; font-weight:700; vertical-align:middle;">{{ $bill->status_label }}</span>
         </h1>
         <p style="margin:2px 0 0; color:#6b675e; font-size:0.85rem;">

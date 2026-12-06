@@ -14,7 +14,7 @@ class ResetTestData extends Command
 
     protected $signature = 'clinic:reset-test-data {--clients : also remove the test pet owner accounts and pets (keeps client@furrhouse.com and its pets)} {--yes : do not ask for confirmation}';
 
-    protected $description = 'Delete appointments, consultations, vaccinations, bills, payments, stock logs, restock receipts, AI chats and notifications';
+    protected $description = 'Delete appointments, consultations, vaccinations, invoices, payments, stock logs, restock receipts, AI chats and notifications';
 
     // Children first. Every table is only touched when it exists.
     private array $tables = [

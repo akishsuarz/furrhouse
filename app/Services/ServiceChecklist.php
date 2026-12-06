@@ -202,7 +202,7 @@ class ServiceChecklist
 
         if ($logs->contains(fn ($l) => $l->billed_item_id !== null)) {
             throw ValidationException::withMessages([
-                'service' => 'The materials of this service are already on a bill. Remove them from the bill first.',
+                'service' => 'The materials of this service are already on an invoice. Remove them from the invoice first.',
             ]);
         }
 

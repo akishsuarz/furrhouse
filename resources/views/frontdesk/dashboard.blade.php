@@ -12,7 +12,7 @@
     <div class="stat-card"><div class="num">{{ $todayCount }}</div><div class="label">Appointments Today</div></div>
     <div class="stat-card" style="border-color:var(--leaf);"><div class="num" style="color:var(--leaf-dark);">{{ $checkedInCount }}</div><div class="label">Checked In Today</div></div>
     <div class="stat-card" style="border-color:#E8B923;"><div class="num" style="color:#B8860B;">{{ $waitingCount }}</div><div class="label">Waiting</div></div>
-    <div class="stat-card {{ $unpaidCount > 0 ? 'alert' : '' }}"><div class="num">{{ $unpaidCount }}</div><div class="label">Unpaid Bills</div></div>
+    <div class="stat-card {{ $unpaidCount > 0 ? 'alert' : '' }}"><div class="num">{{ $unpaidCount }}</div><div class="label">Unpaid Invoices</div></div>
 </div>
 
 <div class="panel">

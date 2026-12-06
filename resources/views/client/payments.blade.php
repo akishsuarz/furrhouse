@@ -15,7 +15,7 @@
 
 <div class="portal-greeting">
     <h1>Payments &amp; Receipts</h1>
-    <p>All your bills and receipts in one place: check-ups, medicines, surgery and more.</p>
+    <p>All your invoices and receipts in one place: check-ups, medicines, surgery and more.</p>
 </div>
 
 <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-bottom:16px;">
@@ -35,7 +35,7 @@
 
 @if($toPay->isNotEmpty())
 <div class="panel" style="border-color:#E6D3A8; background:#FFFCF3;">
-    <div class="panel-head"><h2>Bills to pay ({{ $toPay->count() }})</h2></div>
+    <div class="panel-head"><h2>Invoices to pay ({{ $toPay->count() }})</h2></div>
     @foreach($toPay as $b)
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid #EFE4C8; flex-wrap:wrap;">
             <div>
@@ -66,7 +66,7 @@
             @endforeach
         </select>
         <select name="status" onchange="this.form.submit()" style="padding:8px 12px; border:1.5px solid var(--line); border-radius:999px; font-size:0.84rem;">
-            <option value="">All bills</option>
+            <option value="">All invoices</option>
             <option value="unpaid" {{ $status === 'unpaid' ? 'selected' : '' }}>To pay</option>
             <option value="paid" {{ $status === 'paid' ? 'selected' : '' }}>Paid (receipts)</option>
         </select>
@@ -89,7 +89,7 @@
                     @endforeach
                 </div>
                 <div style="font-size:0.78rem; color:#8a877c;">
-                    {{ $b->payment_status === 'paid' ? 'Paid ' . ($b->paid_at ? $b->paid_at->format('M d, Y') : '') . ' · ' . $b->receipt_no : 'Bill from ' . ($b->finalized_at ? $b->finalized_at->format('M d, Y') : $b->created_at->format('M d, Y')) }}
+                    {{ $b->payment_status === 'paid' ? 'Paid ' . ($b->paid_at ? $b->paid_at->format('M d, Y') : '') . ' · ' . $b->receipt_no : 'Invoice from ' . ($b->finalized_at ? $b->finalized_at->format('M d, Y') : $b->created_at->format('M d, Y')) }}
                 </div>
             </div>
             <div style="text-align:right;">
@@ -104,7 +104,7 @@
             </div>
         </div>
     @empty
-        <p style="color:#8a877c; font-size:0.9rem; margin:0;">Nothing here yet. Your bills and receipts will appear after your visits.</p>
+        <p style="color:#8a877c; font-size:0.9rem; margin:0;">Nothing here yet. Your invoices and receipts will appear after your visits.</p>
     @endforelse
 
     @include('partials.pager', ['paginator' => $bills, 'prev' => 'Newer', 'next' => 'Older'])

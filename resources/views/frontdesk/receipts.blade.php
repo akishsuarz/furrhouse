@@ -6,7 +6,7 @@
 <div class="admin-topbar">
     <div>
         <h1 style="font-family:'Fredoka',sans-serif; font-size:1.4rem; margin:0; color:var(--leaf-dark);">Receipts</h1>
-        <p style="margin:2px 0 0; color:#6b675e; font-size:0.85rem;">Every digital receipt, newest first: paid bills and payments made online when booking.</p>
+        <p style="margin:2px 0 0; color:#6b675e; font-size:0.85rem;">Every digital receipt, newest first: paid invoices and payments made online when booking.</p>
     </div>
 </div>
 

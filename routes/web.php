@@ -44,6 +44,9 @@ use App\Http\Controllers\FrontDesk\PaymentController;
 // ------------------------------------------------------------
 // Public
 // ------------------------------------------------------------
+Route::get('/terms', [\App\Http\Controllers\LegalController::class, 'terms'])->name('legal.terms');
+Route::get('/privacy', [\App\Http\Controllers\LegalController::class, 'privacy'])->name('legal.privacy');
+
 Route::get('/', fn () => auth()->check() ? redirect()->route(auth()->user()->role . '.dashboard') : view('welcome'));
 
 Route::get('/pet/{uuid}', [PetPublicController::class, 'show'])->name('pet.public');

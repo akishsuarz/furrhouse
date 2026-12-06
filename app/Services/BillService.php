@@ -318,20 +318,20 @@ class BillService
             $locked = Billing::whereKey($bill->id)->lockForUpdate()->firstOrFail();
 
             if ($locked->payment_status !== 'draft') {
-                throw ValidationException::withMessages(['bill' => 'This bill is already finalized.']);
+                throw ValidationException::withMessages(['bill' => 'This invoice is already finalized.']);
             }
 
             $items = $locked->billingItems()->get();
 
             if ($items->isEmpty()) {
-                throw ValidationException::withMessages(['bill' => 'Add at least one item before finalizing the bill.']);
+                throw ValidationException::withMessages(['bill' => 'Add at least one item before finalizing the invoice.']);
             }
 
             // A surgery or procedure must have a price before the bill is finalized.
             $unpriced = $items->first(fn ($i) => $i->item_type === 'procedure' && (float) $i->unit_price <= 0);
             if ($unpriced) {
                 throw ValidationException::withMessages([
-                    'bill' => "Set the price for “{$unpriced->description}” before finalizing the bill.",
+                    'bill' => "Set the price for “{$unpriced->description}” before finalizing the invoice.",
                 ]);
             }
 
@@ -339,7 +339,7 @@ class BillService
             if ($locked->appointment_id && Payment::where('appointment_id', $locked->appointment_id)
                 ->where('kind', 'booking')->where('status', 'submitted')->exists()) {
                 throw ValidationException::withMessages([
-                    'bill' => 'A GCash payment for this appointment is waiting for verification. Verify or reject it in Payments first, then finalize the bill.',
+                    'bill' => 'A GCash payment for this appointment is waiting for verification. Verify or reject it in Payments first, then finalize the invoice.',
                 ]);
             }
 
@@ -403,14 +403,14 @@ class BillService
     public function reopen(Billing $bill): Billing
     {
         if ($bill->payment_status !== 'unpaid') {
-            throw ValidationException::withMessages(['bill' => 'Only a bill that is awaiting payment can be edited again.']);
+            throw ValidationException::withMessages(['bill' => 'Only an invoice that is awaiting payment can be edited again.']);
         }
 
         $inProgress = Payment::where('billing_id', $bill->id)->where('kind', 'bill')
             ->whereIn('status', ['submitted', 'paid'])->exists();
 
         if ($inProgress) {
-            throw ValidationException::withMessages(['bill' => 'The pet owner already submitted a payment for this bill. Verify or reject it first.']);
+            throw ValidationException::withMessages(['bill' => 'The pet owner already submitted a payment for this invoice. Verify or reject it first.']);
         }
 
         $bill->update(['payment_status' => 'draft', 'finalized_at' => null, 'finalized_by' => null]);
@@ -429,7 +429,7 @@ class BillService
 
             if ($locked->payment_status !== 'unpaid') {
                 throw ValidationException::withMessages([
-                    'bill' => $locked->payment_status === 'paid' ? 'This bill is already paid.' : 'Finalize the bill before taking payment.',
+                    'bill' => $locked->payment_status === 'paid' ? 'This invoice is already paid.' : 'Finalize the invoice before taking payment.',
                 ]);
             }
 
@@ -480,7 +480,7 @@ class BillService
 
     private function stampBillNumber(Billing $bill): void
     {
-        $bill->update(['bill_no' => 'B-' . str_pad((string) $bill->id, 6, '0', STR_PAD_LEFT)]);
+        $bill->update(['bill_no' => 'INV-' . str_pad((string) $bill->id, 6, '0', STR_PAD_LEFT)]);
     }
 
     private function hasLine(Billing $bill, string $source, int $sourceId): bool
@@ -491,7 +491,7 @@ class BillService
     private function assertDraft(Billing $bill): void
     {
         if ($bill->payment_status !== 'draft') {
-            throw ValidationException::withMessages(['bill' => 'This bill is finalized. Open it for editing first.']);
+            throw ValidationException::withMessages(['bill' => 'This invoice is finalized. Open it for editing first.']);
         }
     }
 
@@ -507,7 +507,7 @@ class BillService
         try {
             $bill->client->notify(new \App\Notifications\BillReady($bill));
         } catch (\Throwable $e) {
-            Log::warning('Bill notification failed: ' . $e->getMessage());
+            Log::warning('Invoice notification failed: ' . $e->getMessage());
         }
     }
     

@@ -73,7 +73,7 @@
         </tr>
         <tr>
             <td style="padding-top:14px; font-size:11px; color:#6b675e;">
-                This amount was paid online when booking and will be deducted from the final bill after the visit.
+                This amount was paid online when booking and will be deducted from the final invoice after the visit.
                 @if($payment->verifier) Verified by {{ $payment->verifier->full_name }}. @endif
             </td>
         </tr>

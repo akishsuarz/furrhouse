@@ -20,19 +20,19 @@
 <div class="admin-topbar">
     <div>
         <h1 style="font-family:'Fredoka',sans-serif; font-size:1.4rem; margin:0; color:var(--leaf-dark);">Billing</h1>
-        <p style="margin:2px 0 0; color:#6b675e; font-size:0.85rem;">Arrange each bill, finalize it, then take payment. Every payment issues a digital receipt.</p>
+        <p style="margin:2px 0 0; color:#6b675e; font-size:0.85rem;">Arrange each invoice, finalize it, then take payment. Every payment issues a digital receipt.</p>
     </div>
 </div>
 
 <div class="stat-row">
-    <div class="stat-card"><div class="num">{{ $counts['draft'] ?? 0 }}</div><div class="label">Bills to arrange</div></div>
+    <div class="stat-card"><div class="num">{{ $counts['draft'] ?? 0 }}</div><div class="label">Invoices to arrange</div></div>
     <div class="stat-card"><div class="num">{{ $money($awaiting) }}</div><div class="label">Awaiting payment</div></div>
     <div class="stat-card"><div class="num">{{ $money($paidToday) }}</div><div class="label">Paid today</div></div>
 </div>
 
 {{-- ============ Start a bill ============ --}}
 <div class="panel">
-    <div class="panel-head"><h2>Start a bill</h2></div>
+    <div class="panel-head"><h2>Start an invoice</h2></div>
 
     <form method="GET" action="{{ route('frontdesk.billing') }}" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
         <input type="search" name="search" value="{{ $search }}" autocomplete="off" placeholder="Scan RFID or type the first letters of a pet or owner name"
@@ -53,7 +53,7 @@
             <strong>{{ $pet->pet_name }}</strong> · {{ $pet->species }} · Owner: {{ $pet->owner_formal_name }}{{ $pet->is_guest ? ' (walk-in)' : '' }}
         </div>
 
-        <h3 style="font-size:0.85rem; color:var(--leaf-dark); margin:0 0 6px;">Appointments without a bill</h3>
+        <h3 style="font-size:0.85rem; color:var(--leaf-dark); margin:0 0 6px;">Appointments without an invoice</h3>
         @forelse($petAppointments as $a)
             <form method="POST" action="{{ route('frontdesk.bill.start') }}" style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 12px; border:1.5px solid var(--line); border-radius:10px; margin-bottom:8px;">
                 @csrf
@@ -62,16 +62,16 @@
                     <strong>{{ \Carbon\Carbon::parse($a->appointment_date)->format('M d, Y') }}</strong> · {{ $a->time_range }}
                     <div style="font-size:0.78rem; color:#8a877c;">{{ $a->service_type }} · {{ ucfirst(str_replace('_', ' ', $a->status)) }}</div>
                 </div>
-                <button class="confirm-btn" style="width:auto; padding:8px 18px; margin:0;">Bill this appointment</button>
+                <button class="confirm-btn" style="width:auto; padding:8px 18px; margin:0;">Create invoice</button>
             </form>
         @empty
-            <p style="font-size:0.85rem; color:#8a877c;">No appointments waiting for a bill.</p>
+            <p style="font-size:0.85rem; color:#8a877c;">No appointments waiting for an invoice.</p>
         @endforelse
 
         <form method="POST" action="{{ route('frontdesk.bill.start') }}" style="margin-top:8px;">
             @csrf
             <input type="hidden" name="pet_id" value="{{ $pet->id }}">
-            <button class="pill-btn" style="cursor:pointer;">Walk-in bill without an appointment</button>
+            <button class="pill-btn" style="cursor:pointer;">Walk-in invoice without an appointment</button>
         </form>
 
     @elseif($search !== '')
@@ -89,7 +89,7 @@
         @endforelse
 
     @else
-        <h3 style="font-size:0.85rem; color:var(--leaf-dark); margin:0 0 6px;">Appointments ready to bill (last 7 days)</h3>
+        <h3 style="font-size:0.85rem; color:var(--leaf-dark); margin:0 0 6px;">Appointments ready to invoice (last 7 days)</h3>
         @forelse($ready as $a)
             <form method="POST" action="{{ route('frontdesk.bill.start') }}" style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 12px; border:1.5px solid var(--line); border-radius:10px; margin-bottom:8px; flex-wrap:wrap;">
                 @csrf
@@ -99,10 +99,10 @@
                     <span style="color:#8a877c; font-size:0.8rem;">· {{ $a->client->formal_name ?? ($a->pet->owner_formal_name ?? '—') }}</span>
                     <div style="font-size:0.78rem; color:#8a877c;">{{ \Carbon\Carbon::parse($a->appointment_date)->format('M d') }} · {{ \Illuminate\Support\Str::limit($a->service_type, 60) }} · {{ ucfirst(str_replace('_', ' ', $a->status)) }}</div>
                 </div>
-                <button class="confirm-btn" style="width:auto; padding:8px 18px; margin:0;">Create bill</button>
+                <button class="confirm-btn" style="width:auto; padding:8px 18px; margin:0;">Create invoice</button>
             </form>
         @empty
-            <p style="font-size:0.88rem; color:#8a877c; margin:0;">Nothing waiting. Search for a pet above to bill a walk-in.</p>
+            <p style="font-size:0.88rem; color:#8a877c; margin:0;">Nothing waiting. Search for a pet above to invoice a walk-in.</p>
         @endforelse
     @endif
 </div>
@@ -116,7 +116,7 @@
 
 <div class="panel">
     <table class="admin-table">
-        <tr><th>Bill</th><th>Pet &amp; owner</th><th>Items</th><th>Total</th><th>{{ $tab === 'paid' ? 'Paid' : 'Balance due' }}</th><th></th></tr>
+        <tr><th>Invoice</th><th>Pet &amp; owner</th><th>Items</th><th>Total</th><th>{{ $tab === 'paid' ? 'Paid' : 'Balance due' }}</th><th></th></tr>
         @forelse($bills as $b)
         <tr>
             <td>
@@ -141,7 +141,7 @@
             <td><a href="{{ route('frontdesk.bill.show', $b) }}" class="pill-btn" style="text-decoration:none;">Open</a></td>
         </tr>
         @empty
-        <tr><td colspan="6" style="color:#8a877c;">No bills here yet.</td></tr>
+        <tr><td colspan="6" style="color:#8a877c;">No invoices here yet.</td></tr>
         @endforelse
     </table>
 

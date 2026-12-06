@@ -85,13 +85,13 @@ class BillController extends Controller
         $this->authorizeBill($bill);
 
         if ($bill->payment_status !== 'unpaid') {
-            return back()->withErrors(['reference_no' => 'This bill is not waiting for payment.']);
+            return back()->withErrors(['reference_no' => 'This invoice is not waiting for payment.']);
         }
 
         $payment = Payment::where('billing_id', $bill->id)->where('kind', 'bill')->latest('id')->first();
 
         if ($payment && $payment->status === 'submitted') {
-            return back()->withErrors(['reference_no' => 'You already sent a payment for this bill. The front desk will verify it shortly.']);
+            return back()->withErrors(['reference_no' => 'You already sent a payment for this invoice. The front desk will verify it shortly.']);
         }
 
         // Spaces are fine when typing the number; they are removed before checking.

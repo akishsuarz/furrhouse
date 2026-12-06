@@ -13,7 +13,7 @@ class BillingHistoryController extends Controller
 {
     // key => [label, bill line types that put a bill in this section]
     public const SECTIONS = [
-        'all' => ['All bills', null],
+        'all' => ['All invoices', null],
         'checkup' => ['Check-ups & services', ['service']],
         'medicine' => ['Medicines', ['medicine']],
         'surgery' => ['Surgery', ['procedure']],

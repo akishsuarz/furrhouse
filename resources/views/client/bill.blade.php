@@ -14,13 +14,13 @@
 </div>
 
 <div class="portal-greeting">
-    <h1>Bill {{ $bill->bill_no }}</h1>
+    <h1>Invoice {{ $bill->bill_no }}</h1>
     <p>{{ $bill->pet->pet_name ?? '' }}{{ $bill->appointment ? ' · visit on ' . \Carbon\Carbon::parse($bill->appointment->appointment_date)->format('M d, Y') : '' }}</p>
 </div>
 
 <div class="portal-grid" style="grid-template-columns:1.5fr 1fr; align-items:start;">
     <div class="panel">
-        <div class="panel-head"><h2>What this bill includes</h2></div>
+        <div class="panel-head"><h2>What this invoice includes</h2></div>
 
         <table class="admin-table">
             <tr><th>Item</th><th style="width:60px;">Qty</th><th style="width:100px;">Price</th><th style="width:100px;">Amount</th></tr>

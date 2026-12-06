@@ -69,7 +69,7 @@ class PaymentController extends Controller
 
             $this->bills->recordPayment($bill, 'gcash', $data['reference_no'], Auth::id(), $payment);
 
-            return back()->with('success', 'Payment verified. The bill is paid, and the digital receipt was issued and sent to the pet owner.');
+            return back()->with('success', 'Payment verified. The invoice is paid, and the digital receipt was issued and sent to the pet owner.');
         }
 
         // ---- Payment made when booking an appointment: the appointment is now booked ----

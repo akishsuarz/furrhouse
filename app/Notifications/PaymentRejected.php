@@ -41,7 +41,7 @@ class PaymentRejected extends Notification
     private function subject(): string
     {
         return $this->isBill()
-            ? $this->petName() . "'s bill"
+            ? $this->petName() . "'s invoice"
             : $this->petName() . "'s appointment";
     }
 

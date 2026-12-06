@@ -33,7 +33,7 @@ class ReceiptIssued extends Notification
         $mail = (new MailMessage)
             ->subject('Your receipt ' . $bill->receipt_no . ' — Furrhouse Veterinary Clinic')
             ->greeting('Hello ' . $notifiable->first_name . '!')
-            ->line('Thank you! We received your payment for ' . ($bill->pet->pet_name ?? 'your pet') . "'s bill.")
+            ->line('Thank you! We received your payment for ' . ($bill->pet->pet_name ?? 'your pet') . "'s invoice.")
             ->line('Receipt number: ' . $bill->receipt_no)
             ->line('Total: ₱' . number_format($bill->total_amount, 2) . ' · Paid: ' . $this->amountPaid() . ' (' . ($bill->payment_method_label ?: '—') . ')')
             ->action('View your receipt', route('client.receipts.show', $bill))
@@ -57,7 +57,7 @@ class ReceiptIssued extends Notification
             'type' => 'receipt_issued',
             'title' => 'Receipt ' . $bill->receipt_no,
             'message' => 'We received your payment of ' . $this->amountPaid() . ' for ' . ($bill->pet->pet_name ?? 'your pet')
-                . "'s bill (" . ($bill->payment_method_label ?: 'payment') . '). Your digital receipt is ready.',
+                . "'s invoice (" . ($bill->payment_method_label ?: 'payment') . '). Your digital receipt is ready.',
             'bill_id' => $bill->id,
             'url' => route('client.receipts.show', $bill, false),
         ];

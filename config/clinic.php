@@ -34,6 +34,16 @@ return [
     'reschedule_notice_days' => 2,
     'reschedule_max' => 2,
 
+    // Shown on the Terms of Service and Privacy Policy pages. Fill them in .env (they stay hidden when empty):
+    // CLINIC_ADDRESS, CLINIC_PHONE, CLINIC_EMAIL.
+    'legal' => [
+        'name' => 'Furrhouse Veterinary Clinic',
+        'address' => env('CLINIC_ADDRESS'),
+        'phone' => env('CLINIC_PHONE'),
+        'email' => env('CLINIC_EMAIL', env('MAIL_FROM_ADDRESS')),
+        'updated' => 'December 2026',
+    ],
+
     // Receipts are numbered like FH-2026-000123.
     'receipt_prefix' => 'FH',
 

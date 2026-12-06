@@ -56,6 +56,15 @@
             This owner won't have website login access yet. Their pets are saved, and you can create an online account later from the list below.
         </div>
 
+        <label style="display:flex; align-items:flex-start; gap:10px; margin-top:16px; font-size:0.84rem; line-height:1.5; cursor:pointer;">
+            <input type="checkbox" name="consent" value="1" required {{ old('consent') ? 'checked' : '' }} style="margin-top:3px; flex:none;">
+            <span>The pet owner has been given the
+                <a href="{{ route('legal.terms') }}" target="_blank" rel="noopener" style="font-weight:700; color:var(--leaf-dark);">Terms of Service</a> and the
+                <a href="{{ route('legal.privacy') }}" target="_blank" rel="noopener" style="font-weight:700; color:var(--leaf-dark);">Privacy Policy</a> and agrees to them.
+                They consent to the clinic collecting and storing their information and their pets' health records, and sharing them with the clinic's veterinarians and staff
+                and with the services that make the system work, as explained in the Privacy Policy. <strong style="color:#B3392B;">*</strong></span>
+        </label>
+
         <button class="confirm-btn">Register Owner &amp; Pets</button>
     </form>
 </div>

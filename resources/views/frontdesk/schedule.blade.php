@@ -28,9 +28,7 @@
 
 {{-- Date bar --}}
 <div class="panel" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:12px 16px;">
-    <a href="{{ route('frontdesk.schedule', ['date' => $prevDate]) }}" class="pill-btn" style="text-decoration:none;">← Previous day</a>
     <a href="{{ route('frontdesk.schedule') }}" class="pill-btn" style="text-decoration:none;">Today</a>
-    <a href="{{ route('frontdesk.schedule', ['date' => $nextDate]) }}" class="pill-btn" style="text-decoration:none;">Next day →</a>
         @if($prevScheduled)
         <a href="{{ route('frontdesk.schedule', ['date' => $prevScheduled]) }}" class="pill-btn" style="text-decoration:none;" title="Jump to the previous day that has appointments">⏮ Previous day with appointments</a>
     @endif
