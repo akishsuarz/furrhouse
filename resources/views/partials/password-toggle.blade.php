@@ -4,7 +4,7 @@
     .pw-wrap > input { width: 100%; box-sizing: border-box; padding-right: 46px !important; }
     .pw-wrap > input::-ms-reveal, .pw-wrap > input::-ms-clear { display: none; }
     .pw-toggle {
-        position: absolute; right: 8px; top: 0; width: 34px; height: 34px; padding: 0; margin: 0;
+        position: absolute; left: 0; top: 0; width: 34px; height: 34px; padding: 0; margin: 0;
         display: flex; align-items: center; justify-content: center;
         background: transparent; border: 0; border-radius: 8px; cursor: pointer; color: #6b675e;
     }
@@ -19,6 +19,7 @@
 
     function place(input, btn) {
         btn.style.top = (input.offsetTop + (input.offsetHeight - 34) / 2) + 'px';
+        btn.style.left = (input.offsetLeft + input.offsetWidth - 34 - 8) + 'px';
     }
 
     function enhance(input) {
@@ -35,13 +36,13 @@
         btn.className = 'pw-toggle';
         btn.setAttribute('aria-label', 'Show password');
         btn.setAttribute('title', 'Show password');
-        btn.innerHTML = EYE;
+        btn.innerHTML = EYE_OFF;   // hidden now: slashed eye
         wrap.appendChild(btn);
 
         btn.addEventListener('click', function () {
             var show = input.type === 'password';
             input.type = show ? 'text' : 'password';
-            btn.innerHTML = show ? EYE_OFF : EYE;
+            btn.innerHTML = show ? EYE : EYE_OFF;   // visible: open eye, hidden: slashed eye
             btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
             btn.setAttribute('title', show ? 'Hide password' : 'Show password');
             place(input, btn);
