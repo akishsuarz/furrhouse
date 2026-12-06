@@ -57,6 +57,7 @@ class SeedDemoData extends Command
     private array $dogBreeds = ['Aspin', 'Shih Tzu', 'Labrador', 'Golden Retriever', 'Pomeranian', 'Poodle', 'Beagle', 'Siberian Husky', 'Pug', 'Chihuahua'];
     private array $catBreeds = ['Puspin', 'Persian', 'Siamese', 'British Shorthair', 'Maine Coon'];
     private array $colors = ['Brown', 'Black', 'White', 'Golden', 'Gray', 'Cream', 'Black & white', 'Orange'];
+    private array $usedOwnerNames = [];
     private array $suppliers = ['VetPro Supplies', 'PetMed Distribution', 'Manila Animal Health', 'Pharma Direct Trading'];
     private array $reasons = ['Routine check-up', 'Not eating well', 'Vomiting', 'Itchy skin', 'Limping', 'Coughing', 'Annual wellness exam', 'Follow-up visit', 'Loose stools'];
     private array $notes = ['Please call before the visit', 'Pet is nervous around other dogs', 'First visit to the clinic', 'Bringing a stool sample', 'Pet gets carsick'];
@@ -140,9 +141,16 @@ class SeedDemoData extends Command
             // Most owners join early, the rest keep joining over the year.
             $joined = $start->copy()->addDays((int) ($spanDays * (mt_rand(0, 100) / 100) ** 1.6));
 
+            // A name nobody has used yet, so the demo has no "two Jade Delos Reyes".
+            do {
+                $firstName = $this->pick($this->firstNames);
+                $lastName = $this->pick($this->lastNames);
+            } while (isset($this->usedOwnerNames[$firstName . '|' . $lastName]));
+            $this->usedOwnerNames[$firstName . '|' . $lastName] = true;
+
             $user = User::forceCreate($this->row('users', [
-                'first_name' => $this->pick($this->firstNames),
-                'last_name' => $this->pick($this->lastNames),
+                'first_name' => $firstName,
+                'last_name' => $lastName,
                 'middle_name' => $this->chance(0.5) ? $this->pick($this->lastNames) : null,
                 'email' => "client{$i}@demo.furrhouse.test",
                 'password' => $hash,
@@ -157,16 +165,23 @@ class SeedDemoData extends Command
 
             $pets = [];
             $petCount = $this->weighted([1 => 55, 2 => 30, 3 => 15]);
+            $ownerPetNames = [];
 
             for ($p = 0; $p < $petCount; $p++) {
                 $isDog = $this->chance(0.62);
                 $weight = $isDog ? $this->weighted([4 => 35, 12 => 35, 28 => 25, 42 => 5]) + mt_rand(0, 40) / 10 : 3 + mt_rand(0, 30) / 10;
                 $bornAt = now()->subDays(mt_rand(120, 365 * 9));
 
+                // One owner never has two pets with the same name.
+                do {
+                    $petName = $this->pick($isDog ? $this->dogNames : $this->catNames);
+                } while (isset($ownerPetNames[$petName]));
+                $ownerPetNames[$petName] = true;
+
                 $pet = Pet::forceCreate($this->row('pets', [
                     'owner_id' => $user->id,
                     'is_guest' => false,
-                    'pet_name' => $this->pick($isDog ? $this->dogNames : $this->catNames),
+                    'pet_name' => $petName,
                     'species' => $isDog ? 'Dog' : 'Cat',
                     'breed' => $this->pick($isDog ? $this->dogBreeds : $this->catBreeds),
                     'color' => $this->pick($this->colors),

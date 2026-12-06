@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\Client\MyPetsController;
 use App\Models\Pet;
 use App\Models\User;
+use App\Services\DuplicateOwners;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -102,6 +103,22 @@ class AuthController extends Controller
             'pet_size.required' => 'Please choose your pet\'s size.',
             'species_other.required' => 'Please specify your pet\'s species.',
         ]);
+
+        // Already registered? Same name and the same phone number or pet name. We do not show other people's details here.
+        if (!$request->boolean('allow_duplicate')) {
+            $duplicates = DuplicateOwners::find(
+                $data['first_name'], $data['last_name'], $data['contact_number'] ?? null,
+                $skipPet ? [] : [$data['pet_name'] ?? '']
+            );
+
+            if ($duplicates) {
+                $message = $duplicates[0]['kind'] === 'walk-in'
+                    ? 'The clinic already has a record under this name (registered at the front desk). Please ask the front desk to create your online account so your pet\'s records stay together. If you are a different person, tick the box and continue.'
+                    : 'An account with this name already exists. Try logging in (use Forgot password if needed). If you are a different person, tick the box and continue.';
+
+                return back()->withInput()->with('duplicate_warning', true)->withErrors(['duplicate' => $message]);
+            }
+        }
 
         $user = DB::transaction(function () use ($data, $skipPet, $request) {
             $user = User::create([

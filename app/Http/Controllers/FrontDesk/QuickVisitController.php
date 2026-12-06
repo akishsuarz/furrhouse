@@ -5,6 +5,7 @@ namespace App\Http\Controllers\FrontDesk;
 use App\Http\Controllers\Client\MyPetsController;
 use App\Http\Controllers\Controller;
 use App\Models\Pet;
+use App\Services\DuplicateOwners;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -51,6 +52,20 @@ class QuickVisitController extends Controller
             'pets.*.size.required' => 'Please choose the size of each pet.',
             'pets.*.species_other.required_if' => 'Please specify the species when "Other" is chosen.',
         ]);
+
+        // The same person (and pet) may already be registered: warn instead of making a second record.
+        if (!$request->boolean('allow_duplicate')) {
+            $duplicates = DuplicateOwners::find(
+                $data['owner_first_name'], $data['owner_last_name'], $data['owner_contact'] ?? null,
+                collect($data['pets'])->pluck('pet_name')->all()
+            );
+
+            if ($duplicates) {
+                return back()->withInput()
+                    ->with('duplicates', $duplicates)
+                    ->withErrors(['duplicate' => 'This owner may already be registered. Open the existing record below, or tick the box if this is a different person.']);
+            }
+        }
 
         $petNames = DB::transaction(function () use ($data) {
             $names = [];

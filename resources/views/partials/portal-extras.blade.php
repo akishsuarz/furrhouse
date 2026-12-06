@@ -97,3 +97,4 @@
 
 </script>
 @include('partials.breed-dropdown')
+@include('partials.password-toggle')

@@ -56,6 +56,25 @@
             This owner won't have website login access yet. Their pets are saved, and you can create an online account later from the list below.
         </div>
 
+        @if(session('duplicates'))
+        <div style="margin-top:16px; background:#FFF6DD; border:1.5px solid #E3C76B; border-radius:12px; padding:14px 16px;">
+            <strong style="color:#7A5A00;">Possible duplicate: this owner may already be registered</strong>
+            <ul style="margin:8px 0; padding-left:20px; font-size:0.85rem;">
+                @foreach(session('duplicates') as $d)
+                    <li style="margin:4px 0;">
+                        <a href="{{ $d['url'] }}" target="_blank" rel="noopener" style="font-weight:700; color:var(--leaf-dark);">{{ $d['name'] }}</a>
+                        ({{ $d['kind'] === 'account' ? 'online account' : 'walk-in' }}{{ $d['contact'] ? ' · ' . $d['contact'] : '' }})
+                        · pets: {{ implode(', ', $d['pets']) ?: 'none yet' }}
+                    </li>
+                @endforeach
+            </ul>
+            <label style="display:flex; align-items:flex-start; gap:8px; font-size:0.84rem; cursor:pointer;">
+                <input type="checkbox" name="allow_duplicate" value="1" style="margin-top:3px; flex:none;">
+                <span>This is a different person (or a different pet). Register anyway.</span>
+            </label>
+        </div>
+        @endif
+
         <label style="display:flex; align-items:flex-start; gap:10px; margin-top:16px; font-size:0.84rem; line-height:1.5; cursor:pointer;">
             <input type="checkbox" name="consent" value="1" required {{ old('consent') ? 'checked' : '' }} style="margin-top:3px; flex:none;">
             <span>The pet owner has been given the

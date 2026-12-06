@@ -99,6 +99,13 @@
                             and with the services that make the system work (payments, AI screening and email), as explained in the Privacy Policy. <span class="req">*</span></span>
                     </label>
 
+                    @if(session('duplicate_warning'))
+                    <label style="display:flex; align-items:flex-start; gap:10px; margin-top:12px; font-weight:600; font-size:0.84rem; cursor:pointer; background:#FFF6DD; border:1.5px solid #E3C76B; border-radius:10px; padding:10px 12px;">
+                        <input type="checkbox" name="allow_duplicate" value="1" style="margin-top:3px; flex:none;">
+                        <span>I am a different person with the same name. Register me anyway.</span>
+                    </label>
+                    @endif
+
                     <div style="display:flex; justify-content:flex-end; margin-top:20px;">
                         <button type="button" class="auth-btn-primary" style="width:auto; padding:12px 28px;" onclick="goToStep2()">Continue to Pet Info</button>
                     </div>

@@ -37,9 +37,10 @@
             <div>
                 <strong>{{ $pet->pet_name }}</strong>
                 @if($pet->is_guest)<span class="tag">Walk-in</span>@endif
+                @if($pet->possible_duplicate)<span class="tag" style="background:#FFF1D0; color:#8A5A00;" title="Another pet has the same name and the same owner name. It may be one person registered twice.">Possible duplicate</span>@endif
                 <div class="sub">
                     {{ $pet->species }}{{ $pet->breed ? ' · ' . $pet->breed : '' }}
-                    · Owner: {{ $pet->owner_formal_name }}
+                    · Owner: {{ $pet->owner_formal_name }}{{ $pet->owner_contact ? ' (' . $pet->owner_contact . ')' : '' }}
                     · {{ $pet->medical_records_count }} {{ $pet->medical_records_count === 1 ? 'record' : 'records' }}
                 </div>
             </div>

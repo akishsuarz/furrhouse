@@ -11,5 +11,6 @@
 </head>
 <body>
     @yield('content')
+@include('partials.password-toggle')
 </body>
 </html>
