@@ -69,14 +69,14 @@
                 @endforeach
             </ul>
             <label style="display:flex; align-items:flex-start; gap:8px; font-size:0.84rem; cursor:pointer;">
-                <input type="checkbox" name="allow_duplicate" value="1" style="margin-top:3px; flex:none;">
+                <input type="checkbox" name="allow_duplicate" value="1" style="width:18px; height:18px; padding:0; margin:2px 0 0; flex:none;">
                 <span>This is a different person (or a different pet). Register anyway.</span>
             </label>
         </div>
         @endif
 
         <label style="display:flex; align-items:flex-start; gap:10px; margin-top:16px; font-size:0.84rem; line-height:1.5; cursor:pointer;">
-            <input type="checkbox" name="consent" value="1" required {{ old('consent') ? 'checked' : '' }} style="margin-top:3px; flex:none;">
+            <input type="checkbox" name="consent" value="1" required {{ old('consent') ? 'checked' : '' }} style="width:18px; height:18px; padding:0; margin:2px 0 0; flex:none;">
             <span>The pet owner has been given the
                 <a href="{{ route('legal.terms') }}" target="_blank" rel="noopener" style="font-weight:700; color:var(--leaf-dark);">Terms of Service</a> and the
                 <a href="{{ route('legal.privacy') }}" target="_blank" rel="noopener" style="font-weight:700; color:var(--leaf-dark);">Privacy Policy</a> and agrees to them.

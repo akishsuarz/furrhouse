@@ -91,7 +91,7 @@
                     </div>
 
                     <label style="display:flex; align-items:flex-start; gap:10px; margin-top:16px; font-weight:400; font-size:0.82rem; line-height:1.5; cursor:pointer;">
-                        <input type="checkbox" id="tosCheck" name="terms" value="1" required {{ old('terms') ? 'checked' : '' }} style="margin-top:3px; flex:none;">
+                        <input type="checkbox" id="tosCheck" name="terms" value="1" required {{ old('terms') ? 'checked' : '' }} style="width:18px; height:18px; padding:0; margin:2px 0 0; flex:none;">
                         <span>I have read and agree to the
                             <a href="{{ route('legal.terms') }}" target="_blank" rel="noopener" style="font-weight:700; color:var(--leaf-dark, #4A7A1E);">Terms of Service</a> and the
                             <a href="{{ route('legal.privacy') }}" target="_blank" rel="noopener" style="font-weight:700; color:var(--leaf-dark, #4A7A1E);">Privacy Policy</a>.
@@ -101,7 +101,7 @@
 
                     @if(session('duplicate_warning'))
                     <label style="display:flex; align-items:flex-start; gap:10px; margin-top:12px; font-weight:600; font-size:0.84rem; cursor:pointer; background:#FFF6DD; border:1.5px solid #E3C76B; border-radius:10px; padding:10px 12px;">
-                        <input type="checkbox" name="allow_duplicate" value="1" style="margin-top:3px; flex:none;">
+                        <input type="checkbox" name="allow_duplicate" value="1" style="width:18px; height:18px; padding:0; margin:2px 0 0; flex:none;">
                         <span>I am a different person with the same name. Register me anyway.</span>
                     </label>
                     @endif

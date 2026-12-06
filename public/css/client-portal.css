@@ -478,3 +478,9 @@ a.pager-btn:hover { background: var(--leaf); color: #fff; }
     .portal-main { margin: 0 !important; padding: 14mm 0 0 !important; }
     .receipt-sheet { border: 0 !important; box-shadow: none !important; }
 }
+
+
+/* Checkboxes and radio buttons stay small (the rule above makes every form input full width) */
+form input[type="checkbox"], form input[type="radio"] {
+    width: 18px; height: 18px; padding: 0; margin-right: 0; flex: none; accent-color: #6FA828;
+}
