@@ -18,7 +18,7 @@
     .bl-label { font-size:0.8rem; font-weight:600; display:block; margin:10px 0 3px; }
     .type-pill { color:#fff; border-radius:999px; padding:2px 10px; font-size:0.68rem; font-weight:700; white-space:nowrap; }
     .tot-row { display:flex; justify-content:space-between; padding:5px 0; font-size:0.9rem; }
-    @media print { .portal-sidebar, .no-print { display:none !important; } .portal-main { margin:0 !important; padding:0 !important; } }
+    @media print { .portal-sidebar, .no-print, .portal-alert-success, .portal-alert-error, #sbToggle, #sbBackdrop { display:none !important; } .portal-main { margin:0 !important; padding:0 !important; } }
 </style>
 
 <div class="no-print" style="margin-bottom:12px;">

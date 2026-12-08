@@ -13,7 +13,7 @@
 <div style="background:#EAF1F8; border:1px solid #BFD3E6; color:#2a5d8a; border-radius:12px; padding:12px 16px; margin-bottom:14px; font-size:0.86rem; line-height:1.6;">
     <strong>Rescheduling:</strong> ask the front desk to move your appointment <strong>at least {{ $noticeDays }} days before</strong> the visit.
     Example: for an appointment on Dec 10, you can ask until Dec {{ 10 - $noticeDays }}. Requests are not accepted closer than that, on the day itself, or after it has passed.
-    The front desk approves each request, and your current appointment stays as it is until then.
+    The front desk approves each request, and your current appointment stays as it is until then. A paid appointment cannot be cancelled or refunded.
 </div>
 
 @foreach($decisions as $d)

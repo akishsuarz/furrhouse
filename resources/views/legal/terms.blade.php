@@ -17,6 +17,7 @@
     <ul>
         <li>This website lets you book visits, see your pets' records, pay, and chat with an AI assistant.</li>
         <li>Give us true information, keep your password private, and use the system only for your own pets.</li>
+        <li>Paid appointments cannot be cancelled and are not refunded, but they can be rescheduled.</li>
         <li>The AI assistant gives general guidance. It is <strong>not</strong> a diagnosis. In an emergency, come in or call the clinic.</li>
         <li>How we handle your information is explained in the <a href="{{ route('legal.privacy') }}">Privacy Policy</a>.</li>
     </ul>
@@ -29,7 +30,7 @@
     <a href="#records">4. Owner and pet information</a>
     <a href="#appointments">5. Appointments</a>
     <a href="#er">6. Emergency (ER) visits</a>
-    <a href="#reschedule">7. Rescheduling and cancelling</a>
+    <a href="#reschedule">7. Rescheduling, cancelling and refunds</a>
     <a href="#fees">8. Fees, invoices and receipts</a>
     <a href="#payments">9. Online payments</a>
     <a href="#ai">10. The AI assistant</a>
@@ -80,11 +81,11 @@
     <li>If your pet is in a life-threatening condition, do not wait for the website: call or come to the clinic right away.</li>
 </ul>
 
-<h2 id="reschedule">7. Rescheduling and cancelling</h2>
+<h2 id="reschedule">7. Rescheduling, cancelling and refunds</h2>
 <ul>
     <li>You can ask to move an appointment at least {{ $c('reschedule_notice_days') }} days before the visit. Requests are not accepted closer than that, on the day itself, or after the day has passed.</li>
     <li>The front desk approves each request. Your current appointment stays as it is until it is approved. A request can move one appointment up to {{ $c('reschedule_max') }} times.</li>
-    <li>You may cancel an appointment you no longer need. Whether a prepaid amount is returned or credited is decided by the front desk.</li>
+    <li><strong>No cancelling and no refunds.</strong> Once an appointment is confirmed and its payment is received, the pet owner cannot cancel it and the payment is not refunded. If you cannot come, ask to reschedule (see above).</li>
 </ul>
 
 <h2 id="fees">8. Fees, invoices and receipts</h2>
@@ -94,14 +95,14 @@
     <li><strong>An invoice</strong> lists everything charged for a visit (services, surgery, medicines, supplies, confinement, other charges and any discount) and the amount to pay. It is made by the front desk.</li>
     <li><strong>A receipt</strong> is your proof of payment. It is issued once a payment is received, and it is sent to you by email and shown in Payments &amp; Receipts.</li>
 </ul>
-<p>Prices depend on the service and, for many services, on your pet's size. Prices can change over time. An amount you paid online when booking (such as the ER fee or a booked service) is taken off the final invoice. If you paid more than the invoice, the front desk will return or credit the difference.</p>
+<p>Prices depend on the service and, for many services, on your pet's size. Prices can change over time. An amount you paid online when booking (such as the ER fee or a booked service) is taken off the final invoice.</p>
 
 <h2 id="payments">9. Online payments</h2>
 <ul>
     <li>You can pay in cash at the front desk, or online with <strong>Maya</strong> or the clinic's <strong>GCash</strong> QR code.</li>
     <li>For GCash, you send the payment in your own app and enter the reference number. The front desk checks it against the clinic's GCash account before it counts. Maya payments are confirmed automatically.</li>
     <li>We do not see or store your card number, e-wallet number, PIN or password. These are handled by Maya and GCash, and their own terms apply to those transactions.</li>
-    <li>If a payment fails or is cancelled, you are not charged by us. You can try again or pay another way.</li>
+    <li>If a payment fails or is cancelled, you are not charged by us. You can try again or pay another way. Payments that went through are <strong>not refundable</strong>.</li>
     @if($testMode)
     <li><strong>Test mode.</strong> While the system is being tested, online payments may run in a practice (sandbox) mode. No real money moves in practice mode, and a practice payment is not a real payment to the clinic.</li>
     @endif

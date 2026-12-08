@@ -11,12 +11,19 @@ use Illuminate\Http\Request;
 
 class CheckinController extends Controller
 {
-    public function form()
+    public function form(Request $request)
     {
-        return view('frontdesk.checkin', [
+        $data = [
             'todaysLog' => $this->todaysLog(),
             'queueCounts' => $this->queueCounts(),
-        ]);
+        ];
+
+        // After a scan we come back here with ?pet=ID, so a refresh does not scan again.
+        if ($request->filled('pet') && ($pet = Pet::with('owner')->find($request->query('pet')))) {
+            $data += $this->petPanel($pet);
+        }
+
+        return view('frontdesk.checkin', $data);
     }
 
     public function lookup(Request $request)
@@ -36,34 +43,65 @@ class CheckinController extends Controller
             ]);
         }
 
-        $todays_appointment = Appointment::where('pet_id', $pet->id)
-            ->whereDate('appointment_date', today())
-            ->whereIn('status', ['pending', 'confirmed'])
-            ->first();
+        // Scanning only shows the pet and today's appointments. Nothing is checked in until the front desk says so.
+        return redirect()->route('frontdesk.checkin', ['pet' => $pet->id]);
+    }
 
-        if ($todays_appointment) {
-            $todays_appointment->update(['status' => 'checked_in']);
+    // The pet arrived for this appointment.
+    public function arrive(Appointment $appointment)
+    {
+        if (!in_array($appointment->status, ['pending', 'confirmed'], true)) {
+            return back()->withErrors(['checkin' => 'This appointment is already ' . str_replace('_', ' ', $appointment->status) . '.']);
         }
 
+        $appointment->update(['status' => 'checked_in']);
+
         CheckIn::create([
-            'pet_id' => $pet->id,
-            'appointment_id' => $todays_appointment?->id,
+            'pet_id' => $appointment->pet_id,
+            'appointment_id' => $appointment->id,
             'checked_in_at' => now(),
         ]);
 
-        $lastVisit = $pet->medicalRecords()->orderByDesc('record_date')->first();
-        $recentPreConsult = PreConsultation::where('pet_id', $pet->id)
-            ->where('created_at', '>=', now()->subDays(2))
-            ->latest()->first();
+        return redirect()->route('frontdesk.checkin', ['pet' => $appointment->pet_id])
+            ->with('success', ($appointment->pet->pet_name ?? 'The pet') . ' is checked in.');
+    }
 
-        return view('frontdesk.checkin', [
+    // A pet without any appointment today.
+    public function walkin(Pet $pet)
+    {
+        $hasAppointment = Appointment::where('pet_id', $pet->id)
+            ->whereDate('appointment_date', today())
+            ->where('status', '!=', 'cancelled')
+            ->exists();
+
+        if ($hasAppointment) {
+            return back()->withErrors(['checkin' => $pet->pet_name . ' has an appointment today. Check in with that appointment.']);
+        }
+
+        $already = CheckIn::where('pet_id', $pet->id)->whereNull('appointment_id')->whereDate('checked_in_at', today())->exists();
+        if (!$already) {
+            CheckIn::create(['pet_id' => $pet->id, 'appointment_id' => null, 'checked_in_at' => now()]);
+        }
+
+        return redirect()->route('frontdesk.checkin', ['pet' => $pet->id])
+            ->with('success', $already ? $pet->pet_name . ' was already checked in today.' : $pet->pet_name . ' is checked in as a walk-in.');
+    }
+
+    // Everything the pet panel shows: today's appointments, last visit, any AI screening.
+    private function petPanel(Pet $pet): array
+    {
+        return [
             'pet' => $pet,
-            'appointment' => $todays_appointment,
-            'lastVisit' => $lastVisit,
-            'recentPreConsult' => $recentPreConsult,
-            'todaysLog' => $this->todaysLog(),
-            'queueCounts' => $this->queueCounts(),
-        ]);
+            'appointments' => Appointment::with(['services', 'vet', 'groomer'])
+                ->where('pet_id', $pet->id)
+                ->whereDate('appointment_date', today())
+                ->where('status', '!=', 'cancelled')
+                ->orderBy('appointment_time')
+                ->get(),
+            'walkedInToday' => CheckIn::where('pet_id', $pet->id)->whereNull('appointment_id')->whereDate('checked_in_at', today())->exists(),
+            'lastVisit' => $pet->medicalRecords()->orderByDesc('record_date')->first(),
+            'recentPreConsult' => PreConsultation::where('pet_id', $pet->id)->where('created_at', '>=', now()->subDays(2))->latest()->first(),
+        ];
     }
 
     private function todaysLog()

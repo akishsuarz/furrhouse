@@ -1,7 +1,6 @@
 @php
     $isDone = $line->is_done;
     $active = $canAct && !in_array($appointment->status, ['cancelled', 'no_show'], true);
-    $materials = $line->service?->materials ?? collect();
 @endphp
 
 <span style="display:inline-flex; gap:8px; align-items:center; flex-wrap:wrap;">
@@ -37,10 +36,4 @@
         @endif
     @endif
 
-    @if(!$line->requires_consultation && $materials->isNotEmpty())
-        <span style="flex-basis:100%; font-size:0.72rem; color:#8a877c;">
-             {{ $isDone ? 'Taken from stock:' : 'Done will take from stock:' }}
-            {{ $materials->map(fn ($m) => $m->quantity . ' × ' . ($m->inventory?->item_name ?? '—'))->implode(', ') }}
-        </span>
-    @endif
 </span>

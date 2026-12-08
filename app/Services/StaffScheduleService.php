@@ -24,7 +24,7 @@ class StaffScheduleService
         $field = $role === 'groomer' ? 'groomer_id' : 'vet_id';
         $needs = $role === 'groomer' ? 'needs_groomer' : 'needs_vet';
 
-        $appointments = Appointment::with(['pet.owner', 'client', 'services.service.materials.inventory', 'services.doneBy', 'vet', 'groomer'])
+        $appointments = Appointment::with(['pet.owner', 'client', 'services.doneBy', 'vet', 'groomer'])
             ->whereDate('appointment_date', $date->toDateString())
             ->where('status', '!=', 'cancelled')
             ->when(!$includeFinished, fn ($q) => $q->whereNotIn('status', ['completed', 'no_show']))

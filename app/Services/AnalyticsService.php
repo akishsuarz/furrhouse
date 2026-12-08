@@ -443,17 +443,10 @@ class AnalyticsService
         return $out;
     }
 
-    // Whole clinic: the items taken from stock most. One service: what that service used.
+    // The items taken from stock most in this period (any way of taking stock).
     private function materials(Collection $rows, Carbon $start, Carbon $end, ?int $serviceId): array
     {
-        if ($serviceId) {
-            $lineIds = $rows->flatMap(fn ($r) => array_column($r->lines, 'id'))->all();
-            $logs = $lineIds ? InventoryLog::with('inventory')->whereIn('service_line_id', $lineIds)->get() : collect();
-            $title = 'Materials used by this service';
-        } else {
-            $logs = InventoryLog::with('inventory')->whereBetween('taken_at', [$start, $end])->get();
-            $title = 'Most used items (stock taken)';
-        }
+        $logs = $serviceId ? collect() : InventoryLog::with('inventory')->whereBetween('taken_at', [$start, $end])->get();
 
         $list = $logs->groupBy('inventory_id')
             ->map(fn ($g) => [
@@ -465,7 +458,7 @@ class AnalyticsService
             ->take(8)
             ->values();
 
-        return ['title' => $title, 'rows' => $list];
+        return ['title' => 'Most used items (stock taken)', 'rows' => $list];
     }
 
     private function extras(Carbon $start, Carbon $end): array

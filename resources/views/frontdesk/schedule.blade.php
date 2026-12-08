@@ -157,11 +157,15 @@
                     </form>
                 </details>
 
+                @if($e->isPrepaid())
+                    <span style="font-size:0.74rem; color:#8a877c;" title="Paid online. No cancelling and no refunds.">Paid online</span>
+                @else
                 <form method="POST" action="{{ route('frontdesk.schedule.cancel', $e) }}" onsubmit="return confirm('Cancel this emergency visit?');">
                     @csrf
                     <input type="hidden" name="date" value="{{ $dateStr }}">
                     <button class="pill-btn" style="border:none; cursor:pointer; color:var(--danger);">Cancel</button>
                 </form>
+                @endif
                 @endif
             </td>
         </tr>
@@ -257,11 +261,15 @@
                     </form>
                 </details>
 
+                @if($a->isPrepaid())
+                    <span style="font-size:0.74rem; color:#8a877c;" title="Paid online. No cancelling and no refunds.">Paid online</span>
+                @else
                 <form method="POST" action="{{ route('frontdesk.schedule.cancel', $a) }}" onsubmit="return confirm('Cancel this appointment? This frees the time slot.');">
                     @csrf
                     <input type="hidden" name="date" value="{{ $dateStr }}">
                     <button class="pill-btn" style="border:none; cursor:pointer; color:var(--danger);">Cancel</button>
                 </form>
+                @endif
                 @endif
             </td>
         </tr>

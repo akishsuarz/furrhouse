@@ -63,13 +63,66 @@
         <a href="{{ route('frontdesk.create_account', $pet) }}" class="pill-btn" style="display:block; text-align:center; margin-bottom:12px; text-decoration:none;">Create Website Account for Owner</a>
         @endif
 
-        @if($appointment)
-            <div class="portal-alert-success">
-                <strong>Appointment:</strong> {{ $appointment->service_type }} at {{ \Carbon\Carbon::parse($appointment->appointment_time)->format('g:i A') }}
-                @if($appointment->vet)<br><strong>Vet:</strong> Dr. {{ $appointment->vet->full_name }}@endif
-            </div>
+        @if($appointments->isEmpty())
+            <div class="portal-alert-error" style="margin-bottom:10px;">No appointment today for {{ $pet->pet_name }}.</div>
+            @if($walkedInToday)
+                <p style="font-size:0.84rem; color:#6b675e;">Already checked in as a walk-in today.</p>
+            @else
+                <form method="POST" action="{{ route('frontdesk.checkin.walkin', $pet) }}" style="margin-bottom:12px;">
+                    @csrf
+                    <button class="confirm-btn" style="margin:0;">Check in as a walk-in</button>
+                </form>
+            @endif
         @else
-            <div class="portal-alert-error">No scheduled appointment today — checked in as walk-in.</div>
+            <p style="font-size:0.78rem; font-weight:700; color:#6b675e; text-transform:uppercase; letter-spacing:0.04em; margin:12px 0 6px;">Appointment{{ $appointments->count() > 1 ? 's' : '' }} today</p>
+            @foreach($appointments as $a)
+            <div style="border:1.5px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:10px; background:#fff;">
+                <div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start;">
+                    <div>
+                        <strong>{{ \Carbon\Carbon::parse($a->appointment_time)->format('g:i A') }}</strong>
+                        <span style="color:#6b675e; font-size:0.84rem;"> · {{ $a->services->count() ? $a->services->pluck('service_name')->join(', ') : $a->service_type }}</span>
+                        @if($a->vet)<div style="font-size:0.8rem; color:#6b675e;">Dr. {{ $a->vet->full_name }}</div>@endif
+                    </div>
+                    <span class="status-pill {{ str_replace('_', '-', $a->status) }}">{{ ucfirst(str_replace('_', ' ', $a->status)) }}</span>
+                </div>
+
+                @if(in_array($a->status, ['pending', 'confirmed']))
+                <div style="margin-top:10px; display:flex; gap:6px; flex-wrap:wrap; align-items:flex-start;">
+                    <form method="POST" action="{{ route('frontdesk.checkin.arrive', $a) }}">
+                        @csrf
+                        <button class="confirm-btn" style="width:auto; padding:7px 16px; margin:0;">Check in now</button>
+                    </form>
+
+                    <details>
+                        <summary class="pill-btn" style="cursor:pointer; display:inline-block;">No-show</summary>
+                        <form method="POST" action="{{ route('frontdesk.schedule.noshow', $a) }}" style="margin-top:6px; display:grid; gap:6px; min-width:220px;">
+                            @csrf
+                            <select name="reason" required class="sch-input" style="padding:7px 10px; border:1.5px solid var(--line); border-radius:8px;">
+                                <option value="">— Why? —</option>
+                                @foreach(\App\Services\AppointmentOutcome::REASONS as $key => $label)
+                                    <option value="{{ $key }}">{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            <input type="text" name="note" maxlength="150" placeholder="Note (for “Other reason”)" style="padding:7px 10px; border:1.5px solid var(--line); border-radius:8px;">
+                            <button class="confirm-btn" style="width:auto; padding:6px 14px; margin:0;">Save</button>
+                        </form>
+                    </details>
+
+                    <details>
+                        <summary class="pill-btn" style="cursor:pointer; display:inline-block;">Reschedule</summary>
+                        <form method="POST" action="{{ route('frontdesk.schedule.move', $a) }}" class="rs-form" data-slots="{{ route('frontdesk.schedule.slots', $a) }}" style="margin-top:6px; display:grid; gap:6px; min-width:220px;">
+                            @csrf
+                            <input type="hidden" name="date" value="{{ today()->toDateString() }}">
+                            <input type="date" name="new_date" min="{{ today()->toDateString() }}" required class="rs-date" style="padding:7px 10px; border:1.5px solid var(--line); border-radius:8px;">
+                            <select name="new_time" required class="rs-time" style="padding:7px 10px; border:1.5px solid var(--line); border-radius:8px;"><option value="">Pick a date first</option></select>
+                            <input type="text" name="note" maxlength="150" placeholder="Note for the pet owner (optional)" style="padding:7px 10px; border:1.5px solid var(--line); border-radius:8px;">
+                            <button class="confirm-btn" style="width:auto; padding:6px 14px; margin:0;">Move now</button>
+                        </form>
+                    </details>
+                </div>
+                @endif
+            </div>
+            @endforeach
         @endif
 
         @if($recentPreConsult)
@@ -82,7 +135,6 @@
         <p style="font-size:0.82rem; color:#6b675e;"><strong>Last Visit:</strong> {{ \Carbon\Carbon::parse($lastVisit->record_date)->format('M d, Y') }} — {{ $lastVisit->diagnosis ?: 'No diagnosis noted' }}</p>
         @endif
 
-        <a href="{{ route('vet.ehr', ['pet_id' => $pet->id]) }}" class="pill-btn" style="text-decoration:none;">View EHR</a>
     </div>
     @else
     <div class="panel" style="display:flex; align-items:center; justify-content:center; color:#8a877c; font-size:0.9rem;">
@@ -112,4 +164,30 @@
         </table>
     </div>
 </div>
+
+<script>
+// "Reschedule": the free times of the chosen day for that appointment.
+document.querySelectorAll('.rs-form').forEach(function (form) {
+    var date = form.querySelector('.rs-date');
+    var time = form.querySelector('.rs-time');
+
+    date.addEventListener('change', function () {
+        time.innerHTML = '<option value="">Checking…</option>';
+
+        fetch(form.dataset.slots + '?date=' + encodeURIComponent(date.value), { headers: { 'Accept': 'application/json' } })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (!data.open) { time.innerHTML = '<option value="">' + (data.message || 'Not available') + '</option>'; return; }
+
+                var html = '<option value="">— Choose a time —</option>';
+                var any = false;
+                data.slots.forEach(function (s) {
+                    if (!s.lunch && s.available) { any = true; html += '<option value="' + s.time + '">' + s.label + '</option>'; }
+                });
+                time.innerHTML = any ? html : '<option value="">No free time that day</option>';
+            })
+            .catch(function () { time.innerHTML = '<option value="">Could not load the times</option>'; });
+    });
+});
+</script>
 @endsection

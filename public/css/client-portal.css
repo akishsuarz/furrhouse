@@ -474,7 +474,7 @@ a.pager-btn:hover { background: var(--leaf); color: #fff; }
 @media print {
     @page { margin: 0; }
     body { background: #fff !important; }
-    .portal-sidebar, .no-print, #sbToggle, #sbBackdrop { display: none !important; }
+    .portal-sidebar, .no-print, #sbToggle, #sbBackdrop, .portal-alert-success, .portal-alert-error { display: none !important; }
     .portal-main { margin: 0 !important; padding: 14mm 0 0 !important; }
     .receipt-sheet { border: 0 !important; box-shadow: none !important; }
 }
@@ -484,3 +484,6 @@ a.pager-btn:hover { background: var(--leaf); color: #fff; }
 form input[type="checkbox"], form input[type="radio"] {
     width: 18px; height: 18px; padding: 0; margin-right: 0; flex: none; accent-color: #6FA828;
 }
+
+/* A selected day keeps its colours when the mouse is over it */
+.cal-day.selected:hover { background: var(--leaf); color: #fff; }

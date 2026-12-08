@@ -27,7 +27,7 @@
                 <input type="password" id="password" name="password" required>
 
                 <div class="auth-row-between">
-                    <label><input type="checkbox" checked disabled> Remember me</label>
+                    <label style="white-space:nowrap; cursor:pointer;"><input type="checkbox" name="remember" value="1" {{ old('remember') ? 'checked' : '' }} style="width:18px; height:18px; padding:0; margin:0; flex:none;"> Remember me</label>
                     <a href="{{ route('password.request') }}">Forgot password?</a>
                 </div>
 

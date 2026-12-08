@@ -164,6 +164,9 @@ class ScheduleController extends Controller
             }
         }
 
+        $vetChanged = $appointment->needs_vet && (int) $vetId !== (int) $appointment->vet_id;
+        $groomerChanged = $appointment->needs_groomer && (int) $groomerId !== (int) $appointment->groomer_id;
+
         $appointment->update([
             'vet_id' => $appointment->needs_vet ? $vetId : $appointment->vet_id,
             'groomer_id' => $appointment->needs_groomer ? $groomerId : $appointment->groomer_id,
@@ -171,9 +174,27 @@ class ScheduleController extends Controller
 
         $label = $appointment->pet->pet_name ?? 'The appointment';
 
+        // Say only what actually changed: the doctor, the groomer, or both.
+        $assigned = array_filter([$vetChanged && $vetId ? 'doctor' : null, $groomerChanged && $groomerId ? 'groomer' : null]);
+        $removed = array_filter([$vetChanged && !$vetId ? 'doctor' : null, $groomerChanged && !$groomerId ? 'groomer' : null]);
+
+        $parts = [];
+        if ($assigned) {
+            $parts[] = ucfirst(implode(' and ', $assigned)) . " assigned for {$label}.";
+        }
+        if ($removed) {
+            $parts[] = ucfirst(implode(' and ', $removed)) . " removed for {$label}.";
+        }
+        if (!$parts) {
+            $parts[] = "No change for {$label}.";
+        }
+        if ($warning) {
+            $parts[] = $warning;
+        }
+
         return redirect()
             ->route('frontdesk.schedule', ['date' => $request->input('date', substr((string) $appointment->appointment_date, 0, 10))])
-            ->with('success', $warning ? "Doctor assigned for {$label}. {$warning}" : "Doctor assigned for {$label}.");
+            ->with('success', implode(' ', $parts));
     }
 
     // Cancel an appointment that has not started yet (this frees the time slot).
@@ -183,11 +204,15 @@ class ScheduleController extends Controller
             return back()->withErrors(['vet_id' => 'Only appointments that have not started can be cancelled.']);
         }
 
+        if ($appointment->isPrepaid()) {
+            return back()->withErrors(['vet_id' => 'This appointment is already paid online, so it cannot be cancelled (the clinic gives no refunds). Reschedule it instead, or mark it as a no-show if the owner does not come.']);
+        }
+
         $appointment->update(['status' => 'cancelled']);
 
         return redirect()
             ->route('frontdesk.schedule', ['date' => $request->input('date', substr((string) $appointment->appointment_date, 0, 10))])
-            ->with('success', 'Appointment cancelled. If the pet owner already paid, handle the refund under Payments.');
+            ->with('success', 'Appointment cancelled.');
     }
 
     private function resolveDate(?string $input): Carbon

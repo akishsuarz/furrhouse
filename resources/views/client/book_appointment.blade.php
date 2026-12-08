@@ -8,7 +8,7 @@
     .slot-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; }
     .slot-btn { padding:10px 8px; border:1.5px solid var(--line); border-radius:10px; background:#fff; font-size:0.82rem; cursor:pointer; text-align:center; font-family:inherit; }
     .slot-btn:hover:not(:disabled) { border-color:var(--leaf); background:#F6FAEF; }
-    .slot-btn.selected { background:var(--leaf); border-color:var(--leaf); color:#fff; font-weight:700; }
+    .slot-btn.selected, .slot-btn.selected:hover:not(:disabled) { background:var(--leaf); border-color:var(--leaf); color:#fff; font-weight:700; }
     .slot-btn:disabled { opacity:0.5; cursor:not-allowed; background:#F3F1EA; }
     .slot-note { display:block; font-size:0.68rem; margin-top:2px; }
     .slot-lunch { grid-column:1 / -1; text-align:center; background:#F3ECE1; color:#8A6D3B; border-radius:10px; padding:8px; font-size:0.8rem; }
@@ -126,7 +126,7 @@
                 <div class="summary-total"><span>Total</span><span id="sumTotal">₱0.00</span></div>
 
                 <button type="submit" class="confirm-btn" id="confirmBtn" disabled>Confirm Booking</button>
-                <p id="confirmHint" style="font-size:0.75rem; color:#6b675e; margin:10px 0 0;">After confirming, you'll choose how to pay online: Maya, or the clinic's GCash QR code.</p>
+                <p id="confirmHint" style="font-size:0.75rem; color:#6b675e; margin:10px 0 0;">After confirming, you'll choose how to pay online: Maya, or the clinic's GCash QR code. A paid booking cannot be cancelled or refunded, but it can be rescheduled.</p>
             </div>
 
             <div class="panel">

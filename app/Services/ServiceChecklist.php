@@ -97,17 +97,7 @@ class ServiceChecklist
                     $message = $line->service_name . " marked done and recorded in {$pet->pet_name}'s vaccinations (next dose due " . today()->addYear()->format('M d, Y') . ').';
                 }
             }
-
-            // The materials this service uses come out of the inventory by themselves.
-            $stock = $this->takeMaterials($line, $user);
         });
-
-        if ($stock['taken']) {
-            $message .= ' Taken from stock: ' . implode(', ', $stock['taken']) . '.';
-        }
-        if ($stock['short']) {
-            $message .= ' Not enough stock of ' . implode(', ', $stock['short']) . ', so please record it by hand.';
-        }
 
         if (self::completeIfAllDone($line->appointment_id)) {
             $message .= ' All services are done, so this visit is finished and leaves the schedule.';
@@ -127,9 +117,11 @@ class ServiceChecklist
             ]);
         }
 
-        DB::transaction(function () use ($line) {
-            // Put the materials back into the inventory (stops here when they are already on a bill).
-            $this->restoreMaterials($line);
+        $restored = false;
+
+        DB::transaction(function () use ($line, &$restored) {
+            // Stock that an earlier "Done" took for this service goes back (stops here when it is already on an invoice).
+            $restored = $this->restoreMaterials($line);
 
             $line->forceFill(['done_at' => null, 'done_by' => null])->save();
 
@@ -149,55 +141,16 @@ class ServiceChecklist
             }
         });
 
-        return $line->service_name . ' is marked as not done again. Its materials are back in the inventory.';
+        return $line->service_name . ' is marked as not done again.' . ($restored ? ' The stock it used is back in the inventory.' : '');
     }
 
-    // Takes what the service uses from the stock. Returns what was taken and what was short.
-    private function takeMaterials(AppointmentService $line, User $user): array
-    {
-        $line->loadMissing('service.materials.inventory', 'appointment.pet');
-
-        $taken = [];
-        $short = [];
-        $pet = $line->appointment->pet;
-        $stock = app(StockService::class);
-
-        foreach ($line->service?->materials ?? [] as $material) {
-            $item = $material->inventory;
-
-            if (!$item) {
-                continue;
-            }
-
-            try {
-                $stock->take(
-                    $item->id,
-                    (int) $material->quantity,
-                    'Used for ' . $line->service_name . ' on ' . ($pet->pet_name ?? 'a patient'),
-                    $user->id,
-                    $pet->id ?? null,
-                    $line->appointment_id,
-                    (bool) $material->billable,
-                    null,
-                    $line->id
-                );
-
-                $taken[] = $material->quantity . ' ' . $item->item_name;
-            } catch (ValidationException $e) {
-                $short[] = $item->item_name;
-            }
-        }
-
-        return ['taken' => $taken, 'short' => $short];
-    }
-
-    // Undo: the materials go back into the inventory, unless they are already on a bill.
-    private function restoreMaterials(AppointmentService $line): void
+    // Undo: the stock that an earlier Done took goes back into the inventory, unless they are already on a bill.
+    private function restoreMaterials(AppointmentService $line): bool
     {
         $logs = InventoryLog::where('service_line_id', $line->id)->get();
 
         if ($logs->isEmpty()) {
-            return;
+            return false;
         }
 
         if ($logs->contains(fn ($l) => $l->billed_item_id !== null)) {
@@ -221,6 +174,8 @@ class ServiceChecklist
                 $lowStock->check($item);
             }
         }
+
+        return true;
     }
 
     // The time of each service inside the appointment, one after the other.

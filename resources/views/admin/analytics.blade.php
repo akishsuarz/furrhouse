@@ -269,6 +269,7 @@
     </div>
 </div>
 
+@unless($focus)
 <div class="panel">
     <div class="panel-head"><h2>{{ $materials['title'] }}</h2></div>
     <table class="admin-table">
@@ -276,10 +277,11 @@
         @forelse($materials['rows'] as $row)
             <tr><td><strong>{{ $row['name'] }}</strong></td><td>{{ $row['qty'] }} {{ $row['unit'] }}</td></tr>
         @empty
-            <tr><td colspan="2" style="color:#8a877c;">{{ $focus ? 'No materials were taken for this service in this period. Set them up in Inventory → Service materials.' : 'No stock was taken in this period.' }}</td></tr>
+            <tr><td colspan="2" style="color:#8a877c;">No stock was taken in this period.</td></tr>
         @endforelse
     </table>
 </div>
+@endunless
 
 {{-- Forecast --}}
 <div class="panel">
@@ -332,7 +334,7 @@
         <li><strong>Everything is counted by the visit date</strong> (the date of the appointment).</li>
         <li><strong>Appointments</strong> are booked appointments that were not cancelled (completed, no-show and upcoming). <strong>Completed</strong> are the finished visits.</li>
         <li><strong>Revenue</strong> counts only <strong>paid</strong> invoices, after discounts. <strong>Outstanding</strong> is what unpaid invoices still owe. Draft and voided invoices are never counted.</li>
-        <li><strong>When you pick one service,</strong> the page shows only that service: how often it was booked or done, the revenue of its invoice lines (before discounts), who performed it, the materials it used, and its own forecast.</li>
+        <li><strong>When you pick one service,</strong> the page shows only that service: how often it was booked or done, the revenue of its invoice lines (before discounts), who performed it, and its own forecast.</li>
         <li><strong>Revenue by category</strong> adds the invoice lines (services, surgery, medicines, supplies, confinement, other), subtracts the discounts, and arrives at the revenue.</li>
         <li><strong>Forecast:</strong> a straight line fitted to the last 12 full months (ordinary least squares). R² near 1 means the past months follow the line closely.</li>
     </ul>

@@ -35,6 +35,16 @@ class Appointment extends Model
     public function services() { return $this->hasMany(AppointmentService::class); }
     public function payment() { return $this->hasOne(Payment::class); }
 
+    // Paid online when booking (or a GCash payment is waiting to be checked). The clinic gives no refunds,
+    // so such an appointment cannot be cancelled: it can be rescheduled or, if the owner does not come, marked no-show.
+    public function isPrepaid(): bool
+    {
+        return Payment::where('appointment_id', $this->id)
+            ->where('kind', 'booking')
+            ->whereIn('status', ['paid', 'submitted'])
+            ->exists();
+    }
+
     // Sum of all selected services. Older appointments have none, so these are 0 for them.
     public function getTotalAmountAttribute(): float
     {

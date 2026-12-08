@@ -25,8 +25,6 @@ class Service extends Model
 
     public function sizePrices() { return $this->hasMany(ServiceSizePrice::class); }
 
-        public function materials() { return $this->hasMany(ServiceMaterial::class); }
-
     public function scopeActive($query)
     {
         return $query->where('is_active', true);

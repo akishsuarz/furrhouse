@@ -12,7 +12,6 @@
         <a href="{{ route('admin.restocks.create') }}" class="confirm-btn" style="width:auto; padding:8px 18px; margin:0; display:inline-block; text-decoration:none;">Record restock receipt</a>
         <a href="{{ route('admin.restocks') }}" class="pill-btn" style="text-decoration:none;">Restock history</a>
 
-        <a href="{{ route('admin.materials') }}" class="pill-btn" style="text-decoration:none;"> Service materials</a>
 
         <a href="{{ route('admin.inventory.history') }}" class="pill-btn" style="text-decoration:none;">Activity history</a>
     </div>

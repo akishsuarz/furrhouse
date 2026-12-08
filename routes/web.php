@@ -104,10 +104,6 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/restocks/{receipt}', [RestockController::class, 'show'])->name('restocks.show');
     Route::get('/alerts', [AlertController::class, 'index'])->name('alerts');
 
-    Route::get('/service-materials', [\App\Http\Controllers\Admin\ServiceMaterialController::class, 'index'])->name('materials');
-    Route::post('/service-materials/services/{service}', [\App\Http\Controllers\Admin\ServiceMaterialController::class, 'store'])->name('materials.store');
-    Route::post('/service-materials/{material}', [\App\Http\Controllers\Admin\ServiceMaterialController::class, 'update'])->name('materials.update');
-    Route::post('/service-materials/{material}/delete', [\App\Http\Controllers\Admin\ServiceMaterialController::class, 'destroy'])->name('materials.destroy');
 
     Route::get('/appointments', [\App\Http\Controllers\Admin\AppointmentListController::class, 'index'])->name('appointments');
     Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics');
@@ -163,6 +159,8 @@ Route::middleware(['auth', 'role:frontdesk'])->prefix('frontdesk')->name('frontd
     Route::post('/schedule/{appointment}/no-show', [\App\Http\Controllers\Staff\NoShowController::class, 'store'])->name('schedule.noshow');
     Route::get('/checkin', [CheckinController::class, 'form'])->name('checkin');
     Route::post('/checkin', [CheckinController::class, 'lookup'])->name('checkin.lookup');
+    Route::post('/checkin/appointment/{appointment}', [CheckinController::class, 'arrive'])->name('checkin.arrive');
+    Route::post('/checkin/pet/{pet}/walk-in', [CheckinController::class, 'walkin'])->name('checkin.walkin');
     // Linking a tag is done from the RFID Check-In page (it posts here).
     Route::post('/link-tag', [TagController::class, 'link'])->name('link_tag.store');
     Route::get('/find', [PetFinderController::class, 'index'])->name('find');
