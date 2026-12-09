@@ -14,8 +14,9 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
-// Online payments: Maya (confirmed automatically) and GCash (the front desk checks the reference
-// number against the clinic's GCash account). Two kinds: paying when booking, and paying a bill.
+// Payments waiting to be collected or checked: cash at the front desk, Maya (confirmed automatically) and GCash
+// (the front desk checks the reference number against the clinic's GCash account).
+// Two kinds: paying when booking, and paying an invoice online.
 class PaymentController extends Controller
 {
     public function __construct(private BillService $bills)
@@ -24,17 +25,19 @@ class PaymentController extends Controller
 
     public function index(Request $request)
     {
+        // Opens on "Awaiting payment" when something is waiting there (a booking made at the desk), else on the GCash checks.
+        $default = Payment::where('method', 'cash')->where('status', 'pending')->exists() ? 'pending' : 'submitted';
         $tab = in_array($request->input('tab'), ['submitted', 'pending', 'paid', 'rejected'], true)
             ? $request->input('tab')
-            : 'submitted';
+            : $default;
 
-        $counts = Payment::whereIn('method', ['gcash', 'maya'])
+        $counts = Payment::whereIn('method', ['gcash', 'maya', 'cash'])
             ->selectRaw('status, count(*) as total')
             ->groupBy('status')
             ->pluck('total', 'status');
 
         $payments = Payment::with(['appointment.pet', 'appointment.services', 'bill.pet', 'bill.billingItems', 'client', 'verifier'])
-            ->whereIn('method', ['gcash', 'maya'])
+            ->whereIn('method', ['gcash', 'maya', 'cash'])
             ->where('status', $tab)
             // The verification queue is oldest first; the other tabs show the latest first.
             ->when($tab === 'submitted', fn ($q) => $q->orderBy('submitted_at'), fn ($q) => $q->orderByDesc('updated_at'))
@@ -101,6 +104,40 @@ class PaymentController extends Controller
         $this->notifyClient($payment, new PaymentVerified($payment));
 
         return back()->with('success', 'Payment verified. The appointment is now booked and the pet owner was notified.');
+    }
+
+    // The pet owner paid cash at the front desk for a booking.
+    public function cash(Payment $payment)
+    {
+        abort_unless($payment->kind === 'booking' && $payment->method === 'cash', 404);
+
+        DB::transaction(function () use ($payment) {
+            // Locked so two staff members can't record the same payment at once.
+            $locked = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->status !== 'pending') {
+                throw ValidationException::withMessages(['reference_no' => 'This payment has already been handled.']);
+            }
+
+            $locked->update([
+                'status' => 'paid',
+                'verified_by' => Auth::id(),
+                'verified_at' => now(),
+                'paid_at' => now(),
+                'rejection_reason' => null,
+            ]);
+
+            $appointment = $locked->appointment;
+            if ($appointment && $appointment->status === 'pending') {
+                $appointment->update(['status' => 'confirmed']);
+            }
+        });
+
+        $payment->refresh()->load(['appointment.pet', 'client']);
+        $this->notifyClient($payment, new PaymentVerified($payment));
+
+        return redirect()->route('frontdesk.payments', ['tab' => 'pending'])
+            ->with('success', 'Cash payment recorded for ' . ($payment->appointment->pet->pet_name ?? 'the appointment') . '. ₱' . number_format($payment->amount, 2) . ' received. You can open its receipt under the Paid tab.');
     }
 
     // Receipt for a payment made online when booking (a paid bill has its own receipt).

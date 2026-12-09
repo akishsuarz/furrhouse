@@ -173,8 +173,8 @@ class BookingController extends Controller
         $doctorNote = ($needsVet && !$vetId) || ($needsGroomer && !$groomerId) ? ' A doctor still needs to be assigned in the Schedule tab.' : '';
 
         return redirect()
-            ->route('frontdesk.find.pet', ['pet' => $pet, 'q' => $request->input('q')])
-            ->with('success', "Appointment booked for {$pet->pet_name} on {$when}. Total ₱" . number_format($prices->sum(), 2) . ' (' . ($data['payment_method'] === 'gcash' ? 'GCash' : 'Cash') . ').' . $doctorNote);
+            ->route('frontdesk.payments', ['tab' => 'pending'])
+            ->with('success', "Appointment booked for {$pet->pet_name} on {$when}. Total ₱" . number_format($prices->sum(), 2) . ' (' . ($data['payment_method'] === 'gcash' ? 'GCash' : 'Cash') . ').' . $doctorNote . ' It is waiting under Awaiting payment: take the payment there, or leave it pending.');
     }
 
     // JSON list of the day's slots, used by the booking form.

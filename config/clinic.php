@@ -21,7 +21,8 @@ return [
 
     // Emergency (ER) visit: extra fee in pesos (PLACEHOLDER: set the real fee)
     // and how long the pet owner has to arrive. ER can be booked 24 hours a day.
-    'er_fee' => 800,
+    // Extra fee of an emergency visit. For payment tests, put CLINIC_ER_FEE=1 in .env (remove it to go back to 800).
+    'er_fee' => (float) env('CLINIC_ER_FEE', 800),
     'er_arrive_within_minutes' => 120,
 
     // Billing

@@ -116,7 +116,7 @@
                     <td>{{ $p->created_at->format('M d, Y') }}</td>
                     <td style="text-align:right; white-space:nowrap;">
                         <a href="{{ route('frontdesk.create_account', $p) }}" class="pill-btn">Create online account</a>
-                        <a href="{{ route('frontdesk.billing', ['search' => $p->pet_name]) }}" class="pill-btn">Billing</a>
+                        <a href="{{ route('frontdesk.book', ['pet' => $p->id]) }}" class="pill-btn">Book appointment</a>
                     </td>
                 </tr>
                 @endforeach

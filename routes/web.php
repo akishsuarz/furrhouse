@@ -193,6 +193,7 @@ Route::middleware(['auth', 'role:frontdesk'])->prefix('frontdesk')->name('frontd
 
     Route::get('/payments', [PaymentController::class, 'index'])->name('payments');
     Route::get('/payments/{payment}/receipt', [PaymentController::class, 'receipt'])->name('payments.receipt');
+    Route::post('/payments/{payment}/cash', [PaymentController::class, 'cash'])->name('payments.cash');
     Route::post('/payments/{payment}/verify', [PaymentController::class, 'verify'])->name('payments.verify');
     Route::post('/payments/{payment}/reject', [PaymentController::class, 'reject'])->name('payments.reject');
     Route::get('/quick-visit', [QuickVisitController::class, 'create'])->name('quick_visit');
