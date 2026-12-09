@@ -2,12 +2,13 @@
 
 namespace App\Console\Commands;
 
+use App\Services\MayaCheckout;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
 
 // Sets how Maya's payment page looks for this system (logo, browser title, colour).
-// Maya keeps this per merchant key, so with the shared public sandbox keys anyone can overwrite it:
-// run it again if another name or logo shows up. Own sandbox keys keep it permanently.
+// Maya keeps this per merchant key, so with the shared public sandbox keys anyone can overwrite it.
+// The system also sends it again before every checkout, so this command is only a manual shortcut.
 class MayaBrand extends Command
 {
     protected $signature = 'maya:brand {--show : only show the look Maya has now} {--remove : remove the custom look}
@@ -34,19 +35,13 @@ class MayaBrand extends Command
         } elseif ($this->option('remove')) {
             $response = $http->delete($url);
         } else {
-            $logo = rtrim((string) config('app.url'), '/') . '/images/furrhouse-logo.jpeg';
-            $response = $http->post($url, [
-                'logoUrl' => $logo,
-                'iconUrl' => $logo,
-                'appleTouchIconUrl' => $logo,
+            $payload = MayaCheckout::brandingPayload([
                 'customTitle' => mb_substr((string) $this->option('title'), 0, 64),
                 'colorScheme' => (string) $this->option('color'),
-                'hideReceiptInput' => false,
-                'skipResultPage' => false,
-                'showMerchantName' => false,
                 'redirectTimer' => max(3, min(30, (int) $this->option('timer'))),
             ]);
-            $this->line('Logo used: ' . $logo);
+            $response = $http->post($url, $payload);
+            $this->line('Logo used: ' . $payload['logoUrl']);
         }
 
         $this->line('Maya answered: HTTP ' . $response->status());

@@ -29,9 +29,48 @@ class MayaCheckout
      * Creates the checkout and returns ['checkoutId' => ..., 'redirectUrl' => ...]: the pet owner is sent
      * to redirectUrl, Maya's hosted payment page. Throws when Maya cannot be reached or refuses.
      */
+    // How Maya's payment page looks (logo, tab title, colour). Maya keeps this per merchant key, and the public
+    // sandbox keys are shared with other developers who can overwrite it. So it is sent again before every checkout.
+    public static function brandingPayload(array $overrides = []): array
+    {
+        $logo = rtrim((string) config('app.url'), '/') . '/images/furrhouse-logo.jpeg';
+
+        return array_merge([
+            'logoUrl' => $logo,
+            'iconUrl' => $logo,
+            'appleTouchIconUrl' => $logo,
+            'customTitle' => 'Furrhouse Veterinary Clinic',
+            'colorScheme' => '#6FA828',
+            'hideReceiptInput' => false,
+            'skipResultPage' => false,
+            'showMerchantName' => false,
+            'redirectTimer' => 5,
+        ], $overrides);
+    }
+
+    // Sets the look right now. Never stops a payment if Maya does not answer.
+    private function applyBranding(): void
+    {
+        if (!config('maya.branding', true) || blank(config('maya.secret_key'))) {
+            return;
+        }
+
+        try {
+            Http::withBasicAuth((string) config('maya.secret_key'), '')
+                ->acceptJson()
+                ->asJson()
+                ->timeout(6)
+                ->post($this->base() . '/payments/v1/customizations', self::brandingPayload());
+        } catch (\Throwable $e) {
+            Log::info('Maya branding was not applied: ' . $e->getMessage());
+        }
+    }
+
     public function create(string $requestRef, float $amount, string $itemName, ?User $buyer, array $urls): array
     {
         $value = round($amount, 2);
+
+        $this->applyBranding();
 
         $payload = [
             'totalAmount' => ['value' => $value, 'currency' => 'PHP'],

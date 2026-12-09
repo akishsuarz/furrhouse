@@ -6,4 +6,6 @@ return [
     'public_key' => env('MAYA_PUBLIC_KEY'),
     'secret_key' => env('MAYA_SECRET_KEY'),
     'timeout' => 15,
+    // Send the Furrhouse logo and name to Maya before every checkout (set MAYA_BRANDING=false to switch off).
+    'branding' => (bool) env('MAYA_BRANDING', true),
 ];
